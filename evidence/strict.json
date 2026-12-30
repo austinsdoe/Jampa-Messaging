@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "case": "reject 180 second deadline",
+      "passed": true,
+      "evidence": 240.0
+    },
+    {
+      "case": "multipart acceptance",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "multipart wire count",
+      "passed": true,
+      "evidence": 1200
+    },
+    {
+      "case": "aggregate segment budget",
+      "passed": true,
+      "evidence": 353.176
+    },
+    {
+      "case": "strict sliding second segment cap",
+      "passed": true,
+      "evidence": 4
+    }
+  ],
+  "rows": 1201,
+  "events_sha256": "10f8e383f775dcb6a6af56c1cf23f722d04cfb5d112b8e963efbbfbb6c7c303e",
+  "batches": {
+    "99998": {
+      "total": 1200,
+      "unique": 600,
+      "counts": {
+        "2": 600
+      },
+      "local_status": {
+        "ESME_ROK": 600
+      },
+      "elapsed_s": 352.02
+    }
+  }
+}

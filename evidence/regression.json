@@ -1,0 +1,445 @@
+{
+  "checks": [
+    {
+      "case": "timeout queue IDs",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "timeout carrier submissions",
+      "passed": true,
+      "evidence": 100
+    },
+    {
+      "case": "timeout holds",
+      "passed": true,
+      "evidence": 100
+    },
+    {
+      "case": "receipts 99900003",
+      "passed": true,
+      "evidence": [
+        "ESME_ROK",
+        "DELIVRD"
+      ]
+    },
+    {
+      "case": "receipts 99920003",
+      "passed": true,
+      "evidence": [
+        "ESME_RINVDSTADR"
+      ]
+    },
+    {
+      "case": "receipts 99930003",
+      "passed": true,
+      "evidence": [
+        "ESME_ROK",
+        "UNDELIV"
+      ]
+    },
+    {
+      "case": "receipts 99940003",
+      "passed": true,
+      "evidence": [
+        "ESME_ROK",
+        "DELIVRD"
+      ]
+    },
+    {
+      "case": "receipts 99950003",
+      "passed": true,
+      "evidence": [
+        "ESME_ROK",
+        "DELIVRD"
+      ]
+    },
+    {
+      "case": "receipts 99960003",
+      "passed": true,
+      "evidence": [
+        "ESME_RTHROTTLED"
+      ]
+    },
+    {
+      "case": "receipts 99980003",
+      "passed": true,
+      "evidence": [
+        "ESME_ROK"
+      ]
+    },
+    {
+      "case": "wrong HTTP password",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "gsm160",
+      "passed": true,
+      "evidence": [
+        160
+      ]
+    },
+    {
+      "case": "gsm161",
+      "passed": true,
+      "evidence": [
+        159,
+        14
+      ]
+    },
+    {
+      "case": "gsm161 UDH",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "esc80",
+      "passed": true,
+      "evidence": [
+        160
+      ]
+    },
+    {
+      "case": "esc81",
+      "passed": true,
+      "evidence": [
+        159,
+        15
+      ]
+    },
+    {
+      "case": "esc81 UDH",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "unicode70",
+      "passed": true,
+      "evidence": [
+        140
+      ]
+    },
+    {
+      "case": "unicode71",
+      "passed": true,
+      "evidence": [
+        140,
+        14
+      ]
+    },
+    {
+      "case": "unicode71 UDH",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "disconnect after submit",
+      "passed": true,
+      "evidence": "uncertain"
+    },
+    {
+      "case": "offline queue then permission change",
+      "passed": true,
+      "evidence": [
+        "ESME_ROK",
+        "revoked",
+        "denied",
+        "ESME_ROK"
+      ]
+    },
+    {
+      "case": "no revoked or expired sends",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "global stop",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "Jasmin SMPP bind 1",
+      "passed": true,
+      "evidence": 0
+    },
+    {
+      "case": "Jasmin SMPP bind 2",
+      "passed": true,
+      "evidence": 0
+    },
+    {
+      "case": "Jasmin SMPP bind 9",
+      "passed": true,
+      "evidence": 0
+    },
+    {
+      "case": "invalid SMPP password blocked",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "transceiver",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "enquire link",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "SMPP 99999001",
+      "passed": true,
+      "evidence": {
+        "submit_response": 0,
+        "guard": "ESME_ROK"
+      }
+    },
+    {
+      "case": "SMPP 99999002",
+      "passed": true,
+      "evidence": {
+        "submit_response": 11,
+        "guard": null
+      }
+    },
+    {
+      "case": "unbind",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "HTTP unapproved recipient",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "HTTP callback allowlist",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "HTTP ambiguous payload",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "HTTP active global stop",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "HTTP expired grant",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "rejected work absent",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "held batch suppressed on reconnect",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "duplicate terminal receipt journal",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "envelope roundtrip",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "99994 HTTP IDs",
+      "passed": true,
+      "evidence": {
+        "n": 1000,
+        "seconds": 6.32,
+        "p95_ms": 183.59799999999998
+      }
+    },
+    {
+      "case": "99994 observed once",
+      "passed": true,
+      "evidence": {
+        "distinct": 1000,
+        "total": 1000
+      }
+    },
+    {
+      "case": "99994 responses",
+      "passed": true,
+      "evidence": {
+        "ESME_ROK": 1000
+      }
+    },
+    {
+      "case": "99994 external accounting",
+      "passed": true,
+      "evidence": {
+        "accepted": 1000
+      }
+    },
+    {
+      "case": "log scan JAMPA_LAB_MARKER",
+      "passed": true,
+      "evidence": []
+    },
+    {
+      "case": "log scan 9999400000",
+      "passed": true,
+      "evidence": []
+    },
+    {
+      "case": "log scan 9999400099",
+      "passed": true,
+      "evidence": []
+    },
+    {
+      "case": "log scan 9999400999",
+      "passed": true,
+      "evidence": []
+    },
+    {
+      "case": "receipt survives volatile Redis outage",
+      "passed": false,
+      "evidence": [
+        "ESME_ROK"
+      ]
+    },
+    {
+      "case": "independent durable receipt",
+      "passed": true,
+      "evidence": "DELIVRD"
+    },
+    {
+      "case": "journal repair and late callback deduplication",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "no second submission after cache interruption",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "offline enqueue before broker shutdown",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "marker absent from db",
+      "passed": true,
+      "evidence": {
+        "files_containing_marker": 0
+      }
+    },
+    {
+      "case": "marker absent from var/log/jasmin",
+      "passed": true,
+      "evidence": {
+        "files_containing_marker": 0
+      }
+    },
+    {
+      "case": "recovery after broker restart",
+      "passed": true,
+      "evidence": {
+        "unique": 999,
+        "total": 999
+      }
+    },
+    {
+      "case": "blocked destination after restore",
+      "passed": true,
+      "evidence": "revoked"
+    },
+    {
+      "case": "99995 HTTP IDs",
+      "passed": true,
+      "evidence": {
+        "n": 500,
+        "seconds": 49.91,
+        "p95_ms": 72.06600000000002
+      }
+    },
+    {
+      "case": "99995 observed once",
+      "passed": true,
+      "evidence": {
+        "distinct": 500,
+        "total": 500
+      }
+    },
+    {
+      "case": "99995 responses",
+      "passed": true,
+      "evidence": {
+        "ESME_ROK": 500
+      }
+    }
+  ],
+  "rows": 2757,
+  "events_sha256": "7f4ac30f0cb83fd99a42afd7cd9794a6bc5c2e726b5d53c3e2b5b1de11043421",
+  "batches": {
+    "99912": {
+      "total": 100,
+      "unique": 100,
+      "counts": {
+        "1": 100
+      },
+      "local_status": {
+        "uncertain": 100
+      },
+      "elapsed_s": 133.167,
+      "requests": 100,
+      "accepted": 100,
+      "all_ids": 100,
+      "missing": 0,
+      "extra": 0,
+      "p95_ms": 55.396,
+      "max_ms": 65.36
+    },
+    "99994": {
+      "total": 1000,
+      "unique": 1000,
+      "counts": {
+        "1": 1000
+      },
+      "local_status": {
+        "ESME_ROK": 1000
+      },
+      "elapsed_s": 67.371,
+      "requests": 1000,
+      "accepted": 1000,
+      "all_ids": 1000,
+      "missing": 0,
+      "extra": 0,
+      "p95_ms": 183.598,
+      "max_ms": 274.35
+    },
+    "99995": {
+      "total": 500,
+      "unique": 500,
+      "counts": {
+        "1": 500
+      },
+      "local_status": {
+        "ESME_ROK": 500
+      },
+      "elapsed_s": 49.901,
+      "requests": 500,
+      "accepted": 500,
+      "all_ids": 500,
+      "missing": 0,
+      "extra": 0,
+      "p95_ms": 72.066,
+      "max_ms": 184.57
+    }
+  }
+}

@@ -1,0 +1,376 @@
+{
+  "checks": [
+    {
+      "case": "timeout queue IDs",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "timeout carrier submissions",
+      "passed": true,
+      "evidence": 100
+    },
+    {
+      "case": "timeout holds",
+      "passed": true,
+      "evidence": 100
+    },
+    {
+      "case": "receipts 99900003",
+      "passed": true,
+      "evidence": [
+        "ESME_ROK",
+        "DELIVRD"
+      ]
+    },
+    {
+      "case": "receipts 99920003",
+      "passed": true,
+      "evidence": [
+        "ESME_RINVDSTADR"
+      ]
+    },
+    {
+      "case": "receipts 99930003",
+      "passed": true,
+      "evidence": [
+        "ESME_ROK",
+        "UNDELIV"
+      ]
+    },
+    {
+      "case": "receipts 99940003",
+      "passed": true,
+      "evidence": [
+        "ESME_ROK",
+        "DELIVRD"
+      ]
+    },
+    {
+      "case": "receipts 99950003",
+      "passed": true,
+      "evidence": [
+        "ESME_ROK",
+        "DELIVRD"
+      ]
+    },
+    {
+      "case": "receipts 99960003",
+      "passed": true,
+      "evidence": [
+        "ESME_RTHROTTLED"
+      ]
+    },
+    {
+      "case": "receipts 99980003",
+      "passed": true,
+      "evidence": [
+        "ESME_ROK"
+      ]
+    },
+    {
+      "case": "wrong HTTP password",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "gsm160",
+      "passed": true,
+      "evidence": [
+        160
+      ]
+    },
+    {
+      "case": "gsm161",
+      "passed": true,
+      "evidence": [
+        159,
+        14
+      ]
+    },
+    {
+      "case": "gsm161 UDH",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "esc80",
+      "passed": true,
+      "evidence": [
+        160
+      ]
+    },
+    {
+      "case": "esc81",
+      "passed": true,
+      "evidence": [
+        159,
+        15
+      ]
+    },
+    {
+      "case": "esc81 UDH",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "unicode70",
+      "passed": true,
+      "evidence": [
+        140
+      ]
+    },
+    {
+      "case": "unicode71",
+      "passed": true,
+      "evidence": [
+        140,
+        14
+      ]
+    },
+    {
+      "case": "unicode71 UDH",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "disconnect after submit",
+      "passed": true,
+      "evidence": "uncertain"
+    },
+    {
+      "case": "offline queue then permission change",
+      "passed": true,
+      "evidence": [
+        "ESME_ROK",
+        "revoked",
+        "denied",
+        "ESME_ROK"
+      ]
+    },
+    {
+      "case": "no revoked or expired sends",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "global stop",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "Jasmin SMPP bind 1",
+      "passed": true,
+      "evidence": 0
+    },
+    {
+      "case": "Jasmin SMPP bind 2",
+      "passed": true,
+      "evidence": 0
+    },
+    {
+      "case": "Jasmin SMPP bind 9",
+      "passed": true,
+      "evidence": 0
+    },
+    {
+      "case": "invalid SMPP password blocked",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "transceiver",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "enquire link",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "SMPP 99999001",
+      "passed": true,
+      "evidence": {
+        "submit_response": 0,
+        "guard": "ESME_ROK"
+      }
+    },
+    {
+      "case": "SMPP 99999002",
+      "passed": true,
+      "evidence": {
+        "submit_response": 0,
+        "guard": "denied"
+      }
+    },
+    {
+      "case": "unbind",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "99994 HTTP IDs",
+      "passed": true,
+      "evidence": {
+        "n": 1000,
+        "seconds": 4.08,
+        "p95_ms": 92.01350000000001
+      }
+    },
+    {
+      "case": "99994 observed once",
+      "passed": false,
+      "evidence": {
+        "distinct": 455,
+        "total": 455
+      }
+    },
+    {
+      "case": "99994 responses",
+      "passed": false,
+      "evidence": {
+        "ESME_ROK": 454,
+        "null": 545,
+        "inflight": 1
+      }
+    },
+    {
+      "case": "log scan JAMPA_LAB_MARKER",
+      "passed": true,
+      "evidence": []
+    },
+    {
+      "case": "log scan 9999400000",
+      "passed": true,
+      "evidence": []
+    },
+    {
+      "case": "log scan 9999400099",
+      "passed": true,
+      "evidence": []
+    },
+    {
+      "case": "log scan 9999400999",
+      "passed": true,
+      "evidence": []
+    },
+    {
+      "case": "99994 observed once",
+      "passed": true,
+      "evidence": {
+        "distinct": 1000,
+        "total": 1000
+      }
+    },
+    {
+      "case": "99994 responses",
+      "passed": true,
+      "evidence": {
+        "ESME_ROK": 1000
+      }
+    },
+    {
+      "case": "99995 HTTP IDs",
+      "passed": true,
+      "evidence": {
+        "n": 18000,
+        "seconds": 1799.96,
+        "p95_ms": 17.730000000000004
+      }
+    },
+    {
+      "case": "99995 observed once",
+      "passed": true,
+      "evidence": {
+        "distinct": 18000,
+        "total": 18000
+      }
+    },
+    {
+      "case": "99995 responses",
+      "passed": true,
+      "evidence": {
+        "ESME_ROK": 18000
+      }
+    },
+    {
+      "case": "log scan JAMPA_LAB_MARKER",
+      "passed": true,
+      "evidence": []
+    },
+    {
+      "case": "log scan 9999400000",
+      "passed": true,
+      "evidence": []
+    },
+    {
+      "case": "log scan 9999400099",
+      "passed": true,
+      "evidence": []
+    },
+    {
+      "case": "log scan 9999400999",
+      "passed": true,
+      "evidence": []
+    }
+  ],
+  "rows": 19285,
+  "events_sha256": "f07aebc7fa880dbd01d74e997a2310c2897b731391241498d19da59d19a7ff03",
+  "batches": {
+    "99912": {
+      "total": 100,
+      "unique": 100,
+      "counts": {
+        "1": 100
+      },
+      "local_status": {
+        "uncertain": 100
+      },
+      "elapsed_s": 131.997,
+      "requests": 100,
+      "accepted": 100,
+      "all_ids": 100,
+      "missing": 0,
+      "extra": 0,
+      "p95_ms": 19.65,
+      "max_ms": 29.06
+    },
+    "99994": {
+      "total": 1000,
+      "unique": 1000,
+      "counts": {
+        "1": 1000
+      },
+      "local_status": {
+        "ESME_ROK": 1000
+      },
+      "elapsed_s": 53.018,
+      "requests": 1000,
+      "accepted": 1000,
+      "all_ids": 1000,
+      "missing": 0,
+      "extra": 0,
+      "p95_ms": 92.014,
+      "max_ms": 193.13
+    },
+    "99995": {
+      "total": 18000,
+      "unique": 18000,
+      "counts": {
+        "1": 18000
+      },
+      "local_status": {
+        "ESME_ROK": 18000
+      },
+      "elapsed_s": 1799.914,
+      "requests": 18000,
+      "accepted": 18000,
+      "all_ids": 18000,
+      "missing": 0,
+      "extra": 0,
+      "p95_ms": 17.73,
+      "max_ms": 267.2
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "checks": [
+    {
+      "case": "receipt survives volatile Redis outage",
+      "passed": false,
+      "evidence": [
+        "ESME_ROK"
+      ]
+    },
+    {
+      "case": "independent durable receipt",
+      "passed": true,
+      "evidence": "DELIVRD"
+    },
+    {
+      "case": "journal repair and late callback deduplication",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "no second submission after cache interruption",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "offline enqueue before broker shutdown",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "marker absent from db",
+      "passed": true,
+      "evidence": {
+        "files_containing_marker": 0
+      }
+    },
+    {
+      "case": "marker absent from var/log/jasmin",
+      "passed": true,
+      "evidence": {
+        "files_containing_marker": 0
+      }
+    },
+    {
+      "case": "recovery after broker restart",
+      "passed": true,
+      "evidence": {
+        "unique": 999,
+        "total": 999
+      }
+    },
+    {
+      "case": "blocked destination after restore",
+      "passed": true,
+      "evidence": "revoked"
+    }
+  ],
+  "rows": 1010,
+  "events_sha256": "257fded2d1347e5f0b712a286c45770750e1be677d17657a095e5338d96ad00c",
+  "batches": {}
+}

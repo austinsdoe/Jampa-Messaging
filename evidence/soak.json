@@ -1,0 +1,50 @@
+{
+  "checks": [
+    {
+      "case": "99995 HTTP IDs",
+      "passed": true,
+      "evidence": {
+        "n": 18000,
+        "seconds": 1799.98,
+        "p95_ms": 31.859499999999997
+      }
+    },
+    {
+      "case": "99995 observed once",
+      "passed": true,
+      "evidence": {
+        "distinct": 18000,
+        "total": 18000
+      }
+    },
+    {
+      "case": "99995 responses",
+      "passed": true,
+      "evidence": {
+        "ESME_ROK": 18000
+      }
+    }
+  ],
+  "rows": 18001,
+  "events_sha256": "209fdff2ec62c25681c47a0c4b7b175a1bac5b8f76508e2c145c07ab91f4060f",
+  "batches": {
+    "99995": {
+      "total": 18000,
+      "unique": 18000,
+      "counts": {
+        "1": 18000
+      },
+      "local_status": {
+        "ESME_ROK": 18000
+      },
+      "elapsed_s": 1799.908,
+      "requests": 18000,
+      "accepted": 18000,
+      "all_ids": 18000,
+      "missing": 0,
+      "extra": 0,
+      "p95_ms": 31.859,
+      "max_ms": 509.51
+    }
+  }
+}

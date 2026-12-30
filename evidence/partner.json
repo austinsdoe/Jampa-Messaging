@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "case": "two-session cap",
+      "passed": true,
+      "evidence": [
+        0,
+        0,
+        13
+      ]
+    },
+    {
+      "case": "peer aggregate rate",
+      "passed": true,
+      "evidence": [
+        0,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+      ]
+    },
+    {
+      "case": "rejected submits stay local",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "MO STOP via gateway",
+      "passed": true,
+      "evidence": null
+    }
+  ],
+  "rows": 5,
+  "events_sha256": "e257478d53b6bdd3eb393c9e7853e79a795eb1f6e3c59019538ce288e1f831d3",
+  "batches": {}
+}

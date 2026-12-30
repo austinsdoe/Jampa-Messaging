@@ -1,0 +1,27 @@
+{
+  "checks": [
+    {
+      "case": "before no blind replay",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "verified pre-submit replacement",
+      "passed": true,
+      "evidence": 1
+    },
+    {
+      "case": "after no blind replay",
+      "passed": true,
+      "evidence": null
+    },
+    {
+      "case": "observed handoff held",
+      "passed": true,
+      "evidence": 1
+    }
+  ],
+  "rows": 6,
+  "events_sha256": "3607d726800e14ad5011b8d716b3380383e30c7ba5ee1598c870f40fd7964cb7",
+  "batches": {}
+}

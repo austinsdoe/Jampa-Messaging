@@ -1,0 +1,25 @@
+test_bad_payload (test_logic.Logic.test_bad_payload) ... ok
+test_default_deny (test_logic.Logic.test_default_deny) ... ok
+test_expired (test_logic.Logic.test_expired) ... ok
+test_frame (test_logic.Logic.test_frame) ... ok
+test_guard_store_unavailable (test_logic.Logic.test_guard_store_unavailable) ... ok
+test_non_lab_denied (test_logic.Logic.test_non_lab_denied) ... ok
+test_race (test_logic.Logic.test_race) ... ok
+test_receipt (test_logic.Logic.test_receipt) ... ok
+test_restart_backup (test_logic.Logic.test_restart_backup) ... ok
+test_stop_and_resume (test_logic.Logic.test_stop_and_resume) ... ok
+test_unknown_preserved (test_logic.Logic.test_unknown_preserved) ... ok
+test_conflicting (test_model.Contracts.test_conflicting) ... ok
+test_early_receipt (test_model.Contracts.test_early_receipt) ... ok
+test_equivalent_policy (test_model.Contracts.test_equivalent_policy) ... ok
+test_reused_id (test_model.Contracts.test_reused_id) ... ok
+test_traffic_budget (test_model.Contracts.test_traffic_budget) ... ok
+test_wrong_route (test_model.Contracts.test_wrong_route) ... ok
+test_queue_roundtrip (test_model.Journal.test_queue_roundtrip) ... ok
+test_receipt_ambiguity (test_model.Journal.test_receipt_ambiguity) ... ok
+test_repeat_recovery (test_model.Journal.test_repeat_recovery) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.210s
+
+OK

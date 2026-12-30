@@ -1,0 +1,61 @@
+{
+  "note": "100 timeout jobs queued. Original connector stopped after the first confirmed duplicate. Do not use these counts as a failure rate.",
+  "wire": [
+    {
+      "kind": "submit",
+      "ts": 1798653841.0507267,
+      "dst": "99900001",
+      "mid": "1",
+      "mode": "ok",
+      "count": 1,
+      "dcs": 0,
+      "size": 5,
+      "udh": "",
+      "registered": 1
+    },
+    {
+      "kind": "submit",
+      "ts": 1798653858.4252765,
+      "dst": "9991100002",
+      "mid": "2",
+      "mode": "lost",
+      "count": 1,
+      "dcs": 0,
+      "size": 16,
+      "udh": "",
+      "registered": 0
+    },
+    {
+      "kind": "submit",
+      "ts": 1798653891.4372275,
+      "dst": "9991100002",
+      "mid": "3",
+      "mode": "lost",
+      "count": 2,
+      "dcs": 0,
+      "size": 16,
+      "udh": "",
+      "registered": 0
+    },
+    {
+      "kind": "submit",
+      "ts": 1798653891.4525416,
+      "dst": "9991100001",
+      "mid": "4",
+      "mode": "lost",
+      "count": 1,
+      "dcs": 0,
+      "size": 16,
+      "udh": "",
+      "registered": 0
+    }
+  ],
+  "errors": [
+    "75 (<class 'AttributeError'>) while handling submit_sm_resp pdu for msgid:564e7cce-2d3b-4978-b6df-2b055ff23874: 'SubmitSM' object has no attribute 'response'",
+    "75 [msgid:1] (retrials: 1/2) DLRMapNotFound: Got a DLR for an unknown message id: 1 (coded:1)",
+    "75 [msgid:1] (final) DLRMapNotFound: Got a DLR for an unknown message id: 1 (coded:1)",
+    "75 SubmitSmPDU[5651638a-953c-4a14-9565-23186cd68f22] request timed out through [cid:bench], message requeued.",
+    "75 SMPPC [cid:bench] is not bound: Requeuing (#2) SubmitSmPDU[5651638a-953c-4a14-9565-23186cd68f22] with delay 30 seconds, aged 0:00:03.011776 seconds.",
+    "75 (<class 'AttributeError'>) while handling submit_sm_resp pdu for msgid:5651638a-953c-4a14-9565-23186cd68f22: 'SubmitSM' object has no attribute 'response'"
+  ]
+}
