@@ -1,0 +1,78 @@
+{
+  "attempts": {
+    "ESME_ROK": 100
+  },
+  "binds": 6,
+  "checks": [
+    {
+      "case": "delayed receipt retained across disconnect",
+      "evidence": null,
+      "passed": true
+    },
+    {
+      "case": "100 distinct jobs while Redis unavailable",
+      "evidence": 100,
+      "passed": true
+    },
+    {
+      "case": "reused destinations keep separate receipt identities",
+      "evidence": 200,
+      "passed": true
+    },
+    {
+      "case": "100 submissions across four destinations",
+      "evidence": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "passed": true
+    },
+    {
+      "case": "all 200 callbacks acknowledged during outage",
+      "evidence": null,
+      "passed": true
+    },
+    {
+      "case": "duplicate receipts collapse into 100 terminal records",
+      "evidence": null,
+      "passed": true
+    },
+    {
+      "case": "no ambiguous outbox entries",
+      "evidence": null,
+      "passed": true
+    },
+    {
+      "case": "peer received all DLR acknowledgments",
+      "evidence": null,
+      "passed": true
+    }
+  ],
+  "database_integrity": true,
+  "decisions": {
+    "ESME_ROK": 4
+  },
+  "events": {
+    "ack": 125,
+    "bind": 6,
+    "callback": 200,
+    "pause": 1,
+    "receipt": 132,
+    "resume": 1,
+    "submit": 100
+  },
+  "events_sha256": "5dbfec8118adc402ad86a7ee27893153cd792282a2463ee25bafe7e1f704edef",
+  "outbox": {
+    "acked": 200
+  },
+  "pending_keys": 0,
+  "pending_peer_receipts": 0,
+  "receiver": {
+    "DELIVRD": 75,
+    "ESME_ROK": 100,
+    "UNDELIV": 25
+  },
+  "handoffs_reconciled": true
+}

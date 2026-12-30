@@ -55,3 +55,25 @@ If pending records remain, freeze dispatch and preserve the database, its WAL, b
 The carrier simulator stores promised receipts with its acceptance decision. Each receipt copy stays pending until an SMPP deliver_sm_resp succeeds on its session. The simulator redelivers unacknowledged copies after reconnect or timeout. The receiver may therefore see the same event more than once. The outage batch deliberately closes the link with a delayed receipt pending and reopens it while Redis stays offline. A real carrier that never sends a receipt cannot be forced to report delivery by this software. Silent jobs remain unconfirmed.
 
 Multipart segmentation and pacing have separate tests. The lab withholds terminal success on ambiguous multipart evidence. It does not implement commercial per-segment billing or provide end-to-end multi-part delivery proof. The system has no live authentication material, commercial routes or approved sender identities.
+
+## Executed results
+
+The [Phase 4 evidence folder](evidence/phase4/) includes sanitized test records. The lab used Python 3.12, Jasmin 0.11.1 with the four local patches, RabbitMQ 4.0.5 and Redis 8.0.2 on Linux. Tests used virtual environments and isolated loopback services. The optional Docker build was not exercised. The test harness ran multiple workloads concurrently in isolated environments. Timing is specific to this lab.
+
+| Record | Result | What was observed |
+| --- | --- | --- |
+| unit.txt | 36/36 | Local models, control boundaries and recovery logic |
+| regression.json | 76/76 | 100 lost replies reconciled without a second submission, 16 identical keyed HTTP calls mapped to one job, callbacks handled during Redis downtime, a 1,000-job gateway restart and a 1,000-job broker restore |
+| boundary.json | 4/4 | A before-send crash used a new ticket for the original job. An after-send crash recovered the carrier ID. Each job appeared once. |
+| repeated.json | 8/8 | Three forced exits during one 1,000-job backlog. All 1,000 submissions recorded once. |
+| outage.json | 8/8 | Redis stopped before submission. A deliberate disconnect interrupted delayed receipts. All 200 callbacks for 100 jobs arrived in order per job, including 75 delivered and 25 undeliverable statuses. |
+| partner.json | 4/4 | Partner bind cap, throttling, rejected submissions and inbound STOP |
+| capacity.json | 5/5 | 600 two-part messages, 1,200 segments, peak four per rolling second |
+
+### Tests that exposed limitations
+
+- **prior-receipts.json** records a pre-fix run with 197 of 200 expected notifications. Three delayed receipts disappeared when the simulator disconnected. The current simulator stores each promised receipt through acknowledgment. The outage run above forced that case again.
+- **prior-broker.json** records 980 of 999 eligible submissions at the 100-second checkpoint under load. The last eligible job arrived 101.073 seconds after the first. The final regression met the unchanged deadline with a first-to-last span of 80.758 seconds. It held the one revoked job. Capacity varies under contention. The elapsed times exclude broker boot and are not a service guarantee.
+- **negative-pacing.json** demonstrates why average-only pacing is disabled by default. The earlier trial reached eight segments in a rolling second against a five-segment limit. This is a deliberate negative control. A client-side pacer does not impose an aggregate limit on independent producers.
+
+Run `python audit_phase4.py state` on a stopped, private lab directory. The report includes event counts, a hash of the synthetic event file, disposition summaries and per-workload comparisons. The handoff flag covers dispatch and pending local work. Consult the individual checks for callback completeness, deadlines and rate limits. The audit exits nonzero on any failed check even when later observations show that the queue drained. Use only test fixtures with synthetic evidence. Never publish raw state or the queue key.

@@ -1,0 +1,41 @@
+test_bad_payload (test_logic.Logic.test_bad_payload) ... ok
+test_default_deny (test_logic.Logic.test_default_deny) ... ok
+test_expired (test_logic.Logic.test_expired) ... ok
+test_frame (test_logic.Logic.test_frame) ... ok
+test_guard_store_unavailable (test_logic.Logic.test_guard_store_unavailable) ... ok
+test_non_lab_denied (test_logic.Logic.test_non_lab_denied) ... ok
+test_race (test_logic.Logic.test_race) ... ok
+test_receipt (test_logic.Logic.test_receipt) ... ok
+test_restart_backup (test_logic.Logic.test_restart_backup) ... ok
+test_stop_and_resume (test_logic.Logic.test_stop_and_resume) ... ok
+test_unknown_preserved (test_logic.Logic.test_unknown_preserved) ... ok
+test_conflicting (test_model.Contracts.test_conflicting) ... ok
+test_early_receipt (test_model.Contracts.test_early_receipt) ... ok
+test_equivalent_policy (test_model.Contracts.test_equivalent_policy) ... ok
+test_reused_id (test_model.Contracts.test_reused_id) ... ok
+test_traffic_budget (test_model.Contracts.test_traffic_budget) ... ok
+test_wrong_route (test_model.Contracts.test_wrong_route) ... ok
+test_queue_roundtrip (test_model.Journal.test_queue_roundtrip) ... ok
+test_receipt_ambiguity (test_model.Journal.test_receipt_ambiguity) ... ok
+test_repeat_recovery (test_model.Journal.test_repeat_recovery) ... ok
+test_callback_budget (test_recovery.Recovery.test_callback_budget) ... ok
+test_conflict (test_recovery.Recovery.test_conflict) ... ok
+test_fence_race (test_recovery.Recovery.test_fence_race) ... ok
+test_fenced_ticket_cannot_generate_receipt (test_recovery.Recovery.test_fenced_ticket_cannot_generate_receipt) ... ok
+test_http_ownership (test_recovery.Recovery.test_http_ownership) ... ok
+test_keys (test_recovery.Recovery.test_keys) ... ok
+test_lost_ack_and_restart (test_recovery.Recovery.test_lost_ack_and_restart) ... ok
+test_multipart_hold (test_recovery.Recovery.test_multipart_hold) ... ok
+test_no_evidence (test_recovery.Recovery.test_no_evidence) ... ok
+test_no_unrequested_callback (test_recovery.Recovery.test_no_unrequested_callback) ... ok
+test_partial_receipt_cannot_confirm_multipart (test_recovery.Recovery.test_partial_receipt_cannot_confirm_multipart) ... ok
+test_peer_restart_with_unacknowledged_receipts (test_recovery.Recovery.test_peer_restart_with_unacknowledged_receipts) ... ok
+test_rejected_recovered (test_recovery.Recovery.test_rejected_recovered) ... ok
+test_retry_only_after_fence (test_recovery.Recovery.test_retry_only_after_fence) ... ok
+test_reused_peer_id (test_recovery.Recovery.test_reused_peer_id) ... ok
+test_revoked_before_restart (test_recovery.Recovery.test_revoked_before_restart) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 0.589s
+
+OK

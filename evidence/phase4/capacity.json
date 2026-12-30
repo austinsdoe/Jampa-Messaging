@@ -1,0 +1,45 @@
+{
+  "attempts": {
+    "ESME_ROK": 600
+  },
+  "binds": 1,
+  "checks": [
+    {
+      "case": "reject 180 second deadline",
+      "evidence": 240.0,
+      "passed": true
+    },
+    {
+      "case": "multipart acceptance",
+      "evidence": null,
+      "passed": true
+    },
+    {
+      "case": "multipart wire count",
+      "evidence": 1200,
+      "passed": true
+    },
+    {
+      "case": "aggregate segment budget",
+      "evidence": 365.246,
+      "passed": true
+    },
+    {
+      "case": "strict sliding second segment cap",
+      "evidence": 4,
+      "passed": true
+    }
+  ],
+  "database_integrity": true,
+  "decisions": {},
+  "events": {
+    "bind": 1,
+    "submit": 1200
+  },
+  "events_sha256": "4282bc9bb136101ff2b6acf72d6ce7b975b117822eaf1cf8dfb8e57b829fd2e1",
+  "outbox": {},
+  "pending_keys": 0,
+  "pending_peer_receipts": 0,
+  "receiver": {},
+  "handoffs_reconciled": true
+}

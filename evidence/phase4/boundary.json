@@ -1,0 +1,47 @@
+{
+  "attempts": {
+    "ESME_ROK": 2
+  },
+  "binds": 4,
+  "checks": [
+    {
+      "case": "before correct recovery decision",
+      "evidence": [
+        "retryable"
+      ],
+      "passed": true
+    },
+    {
+      "case": "before original job accepted once",
+      "evidence": 1,
+      "passed": true
+    },
+    {
+      "case": "after correct recovery decision",
+      "evidence": [
+        "ESME_ROK"
+      ],
+      "passed": true
+    },
+    {
+      "case": "after original job accepted once",
+      "evidence": 1,
+      "passed": true
+    }
+  ],
+  "database_integrity": true,
+  "decisions": {
+    "ESME_ROK": 1,
+    "retryable": 1
+  },
+  "events": {
+    "bind": 4,
+    "submit": 2
+  },
+  "events_sha256": "e90c328cb9746625564147b653f465134473ec10a97e41197020c1ac80aab0e2",
+  "outbox": {},
+  "pending_keys": 0,
+  "pending_peer_receipts": 0,
+  "receiver": {},
+  "handoffs_reconciled": true
+}

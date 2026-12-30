@@ -1,0 +1,60 @@
+{
+  "attempts": {
+    "ESME_ROK": 1
+  },
+  "binds": 1,
+  "checks": [
+    {
+      "case": "two-session cap",
+      "evidence": [
+        0,
+        0,
+        13
+      ],
+      "passed": true
+    },
+    {
+      "case": "peer aggregate rate",
+      "evidence": [
+        0,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88
+      ],
+      "passed": true
+    },
+    {
+      "case": "rejected submits stay local",
+      "evidence": null,
+      "passed": true
+    },
+    {
+      "case": "MO STOP via gateway",
+      "evidence": null,
+      "passed": true
+    }
+  ],
+  "database_integrity": true,
+  "decisions": {},
+  "events": {
+    "ack": 1,
+    "bind": 1,
+    "inbound_received": 1,
+    "inbound_sent": 1,
+    "submit": 1
+  },
+  "events_sha256": "ebb037056d8e9f2318dc9b6cba7fd1214742d24195ad24f590ceca8a4564a4c1",
+  "outbox": {},
+  "pending_keys": 0,
+  "pending_peer_receipts": 0,
+  "receiver": {},
+  "handoffs_reconciled": true
+}

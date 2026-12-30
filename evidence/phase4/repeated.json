@@ -1,0 +1,85 @@
+{
+  "99994": {
+    "blocked_on_wire": 0,
+    "blocked_revoked": 0,
+    "duplicate_submissions": 0,
+    "eligible": 1000,
+    "eligible_accepted": 1000,
+    "eligible_observed_once": 1000,
+    "observed_span_s": 121.833,
+    "queued": 1000,
+    "unique_ids": 1000
+  },
+  "attempts": {
+    "ESME_ROK": 1000
+  },
+  "binds": 4,
+  "checks": [
+    {
+      "case": "99994 HTTP IDs",
+      "evidence": {
+        "n": 1000,
+        "p95_ms": 195.97,
+        "seconds": 7.75
+      },
+      "passed": true
+    },
+    {
+      "case": "backlog active at 200",
+      "evidence": 200,
+      "passed": true
+    },
+    {
+      "case": "backlog active at 450",
+      "evidence": 450,
+      "passed": true
+    },
+    {
+      "case": "backlog active at 700",
+      "evidence": 700,
+      "passed": true
+    },
+    {
+      "case": "99994 observed once",
+      "evidence": {
+        "distinct": 1000,
+        "total": 1000
+      },
+      "passed": true
+    },
+    {
+      "case": "99994 responses",
+      "evidence": {
+        "ESME_ROK": 1000
+      },
+      "passed": true
+    },
+    {
+      "case": "no unresolved records after three terminations",
+      "evidence": null,
+      "passed": true
+    },
+    {
+      "case": "99994 external accounting",
+      "evidence": {
+        "accepted": 1000
+      },
+      "passed": true
+    }
+  ],
+  "database_integrity": true,
+  "decisions": {
+    "ESME_ROK": 1,
+    "retryable": 1
+  },
+  "events": {
+    "bind": 4,
+    "submit": 1000
+  },
+  "events_sha256": "1adf372d761f80b1b0dcb877b2410b97d449ee0d230f7e94f570a41a24b0cf67",
+  "outbox": {},
+  "pending_keys": 0,
+  "pending_peer_receipts": 0,
+  "receiver": {},
+  "handoffs_reconciled": true
+}

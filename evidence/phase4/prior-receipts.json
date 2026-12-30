@@ -1,0 +1,65 @@
+{
+  "attempts": {
+    "ESME_ROK": 100
+  },
+  "binds": 2,
+  "checks": [
+    {
+      "case": "100 distinct jobs while Redis unavailable",
+      "evidence": 100,
+      "passed": true
+    },
+    {
+      "case": "reused destinations keep separate receipt identities",
+      "evidence": 197,
+      "passed": false
+    },
+    {
+      "case": "100 submissions across four destinations",
+      "evidence": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "passed": true
+    },
+    {
+      "case": "all 200 callbacks acknowledged during outage",
+      "evidence": null,
+      "passed": false
+    },
+    {
+      "case": "duplicate receipts collapse into 100 terminal records",
+      "evidence": null,
+      "passed": false
+    },
+    {
+      "case": "no ambiguous outbox entries",
+      "evidence": null,
+      "passed": true
+    }
+  ],
+  "database_integrity": true,
+  "decisions": {
+    "ESME_ROK": 1
+  },
+  "events": {
+    "ack": 122,
+    "bind": 2,
+    "callback": 197,
+    "receipt": 122,
+    "submit": 100
+  },
+  "events_sha256": "d798ead4dabe9126c384bb651975df3502e698bbfd2087e4b5da16de014e67ab",
+  "outbox": {
+    "acked": 197
+  },
+  "pending_keys": 0,
+  "receiver": {
+    "DELIVRD": 72,
+    "ESME_ROK": 100,
+    "UNDELIV": 25
+  },
+  "handoffs_reconciled": true
+}
