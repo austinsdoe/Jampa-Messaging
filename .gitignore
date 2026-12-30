@@ -1,0 +1,8 @@
+state/
+runtime/
+env/
+.env
+*.log
+*.db*
+__pycache__/
+*.pyc
