@@ -1,6 +1,6 @@
 # Evidence register | 30 December 2026 UTC
 
-Use clean.json as the principal end-to-end regression. The repeated checks below exercise different versions and workloads. Do not add their counts together as a pass rate.
+These top-level files document the historical v0.1 baseline. See [Phase 4](../PHASE4.md) for current results. The repeated checks below exercise different versions and workloads. Do not add their counts together as a pass rate.
 
 | Evidence | Role |
 | --- | --- |

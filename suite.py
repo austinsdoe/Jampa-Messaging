@@ -64,7 +64,7 @@ def verify_loss():
     a = json.loads((D / "99912.json").read_text())
     ds = {v["dst"] for v in a}
     wait(
-        lambda: sum(k in ds and v == "uncertain" for k, v in statuses().items()) == 100,
+        lambda: sum(k in ds and v == "ESME_ROK" for k, v in statuses().items()) == 100,
         240,
     )
     time.sleep(3)
@@ -75,8 +75,18 @@ def verify_loss():
         len(e) == 100 and max(e.values()) == 1,
         sum(e.values()),
     )
-    n = sum(k in ds and v == "uncertain" for k, v in statuses().items())
-    check("timeout holds", n == 100, n)
+    with guard.db() as db:
+        n = db.execute(
+            "select count(*) from repairs r join attempts a on r.job=a.id where a.dst like '99912%' and decision='ESME_ROK'"
+        ).fetchone()[0]
+    check("100 independent peer confirmations after timeout", n == 100, n)
+    check(
+        "100 confirmed lost responses reconciled",
+        all(statuses().get(d) == "ESME_ROK" for d in ds),
+    )
+    check(
+        "no replay after resolution", sum(x.get("dst") in ds for x in events()) == 100
+    )
 
 
 def scenarios():
@@ -129,10 +139,10 @@ def scenarios():
     d = "99970003"
     guard.grant([d])
     send.send(d)
-    wait(lambda: statuses().get(d) == "uncertain", 5)
+    wait(lambda: statuses().get(d) == "ESME_ROK", 5)
     check(
         "disconnect after submit",
-        statuses().get(d) == "uncertain"
+        statuses().get(d) == "ESME_ROK"
         and sum(e.get("dst") == d for e in events()) == 1,
         statuses().get(d),
     )

@@ -5,6 +5,6 @@ USER tester
 WORKDIR /lab
 ENV PATH=/lab/env/bin:$PATH JASMIN_SRC=/lab/jasmin-0.11.1 ROOT_PATH=/lab/runtime
 COPY --chown=tester:tester requirements.txt patch_*.py ./
-RUN python -m venv env && env/bin/pip download --no-deps jasmin==0.11.1 && echo '6edd75f3570891e56b95bf6401790b6f7ee89a1c5ecd433da923871b7a5984c4  jasmin-0.11.1.tar.gz' | sha256sum -c - && tar xf jasmin-0.11.1.tar.gz && env/bin/pip install -r requirements.txt && env/bin/python patch_lab.py && env/bin/python patch_durable.py && env/bin/python patch_private.py
+RUN python -m venv env && env/bin/pip download --no-deps jasmin==0.11.1 && echo '6edd75f3570891e56b95bf6401790b6f7ee89a1c5ecd433da923871b7a5984c4  jasmin-0.11.1.tar.gz' | sha256sum -c - && tar xf jasmin-0.11.1.tar.gz && env/bin/pip install -r requirements.txt && env/bin/python patch_lab.py && env/bin/python patch_durable.py && env/bin/python patch_private.py && env/bin/python patch_phase4.py
 COPY --chown=tester:tester *.py *.sh ./
 CMD ["bash","run.sh"]

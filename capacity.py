@@ -15,14 +15,14 @@ t = time.monotonic()
 replies = []
 last = []
 for i, d in enumerate(ds):
-    if os.getenv("STRICT") == "1":
+    if os.getenv("STRICT", "1") == "1":
         if i >= 2:
             assert wait(lambda: statuses().get(ds[i - 2]) == "ESME_ROK", 15)
             time.sleep(max(0, last[i - 2] + 1.05 - time.monotonic()))
     else:
         time.sleep(max(0, t + (i + 1) * 2 / rate - time.monotonic()))
     replies.append(send.send(d, "X" * 161))
-    if os.getenv("STRICT") == "1":
+    if os.getenv("STRICT", "1") == "1":
         assert wait(lambda: statuses().get(d) == "ESME_ROK", 15)
         last.append(time.monotonic())
 wait(lambda: sum(k.startswith("99998") for k in statuses()) == n, 45)

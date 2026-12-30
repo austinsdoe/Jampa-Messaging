@@ -16,6 +16,7 @@ redis_start() {
 python fault_cases.py cache-submit
 stop_local "$redis_pid"
 sleep 4
+python fault_cases.py cache-down
 redis_start
 sleep 3
 python fault_cases.py cache-observe

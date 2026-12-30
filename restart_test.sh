@@ -12,7 +12,7 @@ sleep 1
 gateway
 python - <<'PY'
 from suite import wait,statuses,reconcile
-wait(lambda:sum(k.startswith('99994')  for k,v in statuses().items())==1000,180)
+wait(lambda:sum(k.startswith('99994') and v=='ESME_ROK' for k,v in statuses().items())==1000,180)
 import time;time.sleep(1)
 reconcile('99994')
 PY

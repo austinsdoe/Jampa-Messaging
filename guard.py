@@ -8,7 +8,7 @@ from contextlib import contextmanager
 
 @contextmanager
 def db():
-    c = sqlite3.connect(os.environ["JAMPA_DB"], timeout=1)
+    c = sqlite3.connect(os.environ["JAMPA_DB"], timeout=5)
     try:
         with c:
             yield c
@@ -20,6 +20,7 @@ def init():
     with db() as c:
         c.executescript("""
         pragma journal_mode=WAL;
+        create table if not exists tickets(n integer primary key autoincrement,job text,dst text, outcome text,carrier text,closed integer default 0);
         create table if not exists attempts(id text primary key, dst text, status text, ts real);
         create table if not exists blocks(dst text primary key, reason text);
         create table if not exists grants(dst text primary key, expires real);
@@ -44,10 +45,16 @@ def claim(mid, dst):
             if allowed and dst.startswith("999") and dst.isdigit()
             else "denied"
         )
+        c.execute(
+            "delete from attempts where id=? and dst=? and status='retryable'",
+            (mid, dst),
+        )
         inserted = c.execute(
             "insert or ignore into attempts values(?,?,?,?)",
             (mid, dst, state, time.time()),
         ).rowcount
+        if inserted and state == "inflight":
+            c.execute("insert into tickets(job,dst) values(?,?)", (mid, dst))
         return bool(inserted and state == "inflight")
 
 
@@ -116,6 +123,9 @@ def resolve(job):
 if __name__ == "__main__":
     init()
     ledger()
+    import recovery
+
+    recovery.init()
 
 
 def permitted(dst):

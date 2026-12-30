@@ -29,25 +29,19 @@ else:
     record = json.loads(case.read_text())
     assert record["fixture"] == stage and record["job"]["dst"] == d
     n = lambda: sum(e.get("dst") == d for e in events())
-    check(stage + " no blind replay", n() == record["observed"])
-    if stage == "before":
-        # Exclusive, synthetic evidence of no handoff. One reviewed replacement, no live logic.
-        assert record["observed"] == 0 and n() == 0 and guard.permitted(d)
-        with guard.db() as db:
-            ok = db.execute(
-                "update attempts set status='fixture_no_handoff' where id=? and dst=? and status='inflight'",
-                (record["job"]["id"], d),
-            ).rowcount
-            assert ok == 1
-        replacement = send.send(d)
-        assert replacement["id"] != record["job"]["id"]
-
-        def accepted():
-            with guard.db() as db:
-                return db.execute(
-                    "select status from attempts where id=?", (replacement["id"],)
-                ).fetchone() == ("ESME_ROK",)
-
-        check("verified pre-submit replacement", wait(accepted) and n() == 1, n())
-    else:
-        check("observed handoff held", n() == 1 and statuses()[d] == "inflight", n())
+    original = record["job"]["id"]
+    with guard.db() as c:
+        decision = c.execute(
+            "select decision from repairs where job=?", (original,)
+        ).fetchone()
+        state = c.execute(
+            "select status from attempts where id=?", (original,)
+        ).fetchone()
+    check(
+        stage + " correct recovery decision",
+        decision == ("retryable" if stage == "before" else "ESME_ROK",),
+        decision,
+    )
+    check(
+        stage + " original job accepted once", state == ("ESME_ROK",) and n() == 1, n()
+    )

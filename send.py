@@ -8,7 +8,7 @@ import sys
 import pathlib
 
 
-def send(dst, text="JAMPA_LAB_MARKER", dlr=False, **options):
+def send(dst, text="JAMPA_LAB_MARKER", dlr=False, key=None, **options):
     assert dst.startswith("999") and dst.isdigit()
     form = {
         "username": "lab",
@@ -30,7 +30,12 @@ def send(dst, text="JAMPA_LAB_MARKER", dlr=False, **options):
     with requests.Session() as s:
         s.trust_env = False
         start = time.monotonic()
-        x = s.post("http://127.0.0.1:1401/send", data=form, timeout=10)
+        x = s.post(
+            "http://127.0.0.1:1401/send",
+            data=form,
+            headers={"Idempotency-Key": key} if key else {},
+            timeout=10,
+        )
         return dict(
             dst=dst,
             code=x.status_code,

@@ -1,6 +1,8 @@
 """Loopback-only SMPP 3.4 test SMSC. No external delivery or forwarding."""
 
 import asyncio
+import recovery
+import guard
 import struct
 import time
 import json
@@ -56,7 +58,11 @@ def receipt(src, dst, mid, state):
 
 class Carrier:
     def __init__(self):
-        self.n = 0
+        with guard.db() as db:
+            self.n = db.execute(
+                "select coalesce(max(cast(carrier as integer)),0) from tickets"
+            ).fetchone()[0]
+        self.sent = {}
         self.seen = {}
         self.pause = False
         self.peers = set()
@@ -75,22 +81,38 @@ class Carrier:
         with self.path.open("a") as f:
             f.write(json.dumps(dict(kind=kind, ts=time.time(), **fields)) + "\n")
 
-    async def respond(self, w, src, dst, mid, mode):
-        await asyncio.sleep(0.3 if mode != "delay" else 2)
-        for i in range(2 if mode == "duplicate" else 1):
-            if w.is_closing():
-                return
-            self.sequence += 1
-            state = "UNDELIV" if mode == "undeliv" else "DELIVRD"
-            w.write(frame(5, self.sequence, receipt(src, dst, mid, state)))
-            self.event("receipt", mid=mid, state=state)
+    async def deliver(self):
+        while True:
             await asyncio.sleep(0.05)
+            if self.pause or not self.peers:
+                continue
+            w = next(iter(self.peers))
+            now = time.monotonic()
+            self.sent = {
+                seq: record
+                for seq, record in self.sent.items()
+                if record[1] in self.peers and now - record[2] < 3
+            }
+            active = {record[0] for record in self.sent.values()}
+            for mid, copy, src, dst, status in recovery.pending():
+                if (mid, copy) in active or w.is_closing():
+                    continue
+                self.sequence += 1
+                self.sent[self.sequence] = ((mid, copy), w, now)
+                w.write(frame(5, self.sequence, receipt(src, dst, mid, status)))
+                self.event("receipt", mid=mid, state=status, seq=self.sequence)
+            try:
+                await w.drain()
+            except ConnectionError:
+                w.close()
 
     async def serve(self, r, w):
         bound = False
         try:
             while True:
-                size, cmd, _, seq = struct.unpack("!IIII", await r.readexactly(16))
+                size, cmd, reply_status, seq = struct.unpack(
+                    "!IIII", await r.readexactly(16)
+                )
                 if not 16 <= size <= 65536:
                     return
                 body = await r.readexactly(size - 16)
@@ -115,7 +137,12 @@ class Carrier:
                     reply()
                     return
                 elif cmd == 0x80000005:
-                    self.event("ack", seq=seq)
+                    record = self.sent.get(seq)
+                    if record and record[1] is w:
+                        del self.sent[seq]
+                        if reply_status == 0:
+                            recovery.peer_ack(*record[0])
+                    self.event("ack", seq=seq, status=reply_status)
                 elif cmd == 4:
                     src, dst, esm, reg, dcs, msg = fields(body)
                     if not dst.isdigit() or not dst.startswith(b"999"):
@@ -135,6 +162,24 @@ class Carrier:
                         "7": "disconnect",
                         "8": "silent",
                     }.get(key[3:4], "ok")
+                    result = (
+                        "ESME_RINVDSTADR"
+                        if mode == "reject"
+                        else "ESME_RTHROTTLED"
+                        if mode == "throttle" and count == 1
+                        else "ESME_ROK"
+                    )
+                    token = body.split(b"\0", 1)[0]
+                    if (not token and not esm & 64) or not recovery.peer_record(
+                        token,
+                        key,
+                        result,
+                        mid,
+                        (src, mode) if reg and mode != "silent" and token else None,
+                    ):
+                        self.event("fenced", dst=key)
+                        reply(status=11)
+                        continue
                     self.event(
                         "submit",
                         dst=key,
@@ -157,8 +202,7 @@ class Carrier:
                         reply(status=88)
                         continue
                     reply(mid.encode() + b"\0")
-                    if reg and mode != "silent":
-                        asyncio.create_task(self.respond(w, src, dst, mid, mode))
+
                 else:
                     w.write(frame(0x80000000, seq, status=3))
                 await w.drain()
@@ -197,6 +241,15 @@ class Carrier:
                     sender=data.get("from") == ["9990999"],
                 )
             elif target.path == "/dlr":
+                if not recovery.consume(
+                    data["id"][0], int(data["level"][0]), data["message_status"][0]
+                ):
+                    self.event("duplicate_ack", id=data["id"][0])
+                    w.write(
+                        b"HTTP/1.1 200 OK\r\nContent-Length: 10\r\nConnection: close\r\n\r\nACK/Jasmin"
+                    )
+                    await w.drain()
+                    return
                 self.event(
                     "callback",
                     **{
@@ -205,6 +258,10 @@ class Carrier:
                         if k in ("id", "message_status", "level", "id_smsc", "err")
                     },
                 )
+                if (self.dir / "drop_ack").exists():
+                    (self.dir / "drop_ack").unlink()
+                    self.event("ack_lost", id=data["id"][0])
+                    return
             elif target.path in ("/pause", "/resume"):
                 self.pause = target.path == "/pause"
                 if self.pause:
@@ -229,7 +286,7 @@ async def main():
         await asyncio.start_server(c.serve, HOST, 2776) as smpp,
         await asyncio.start_server(c.http, HOST, 9080) as http,
     ):
-        await asyncio.gather(smpp.serve_forever(), http.serve_forever())
+        await asyncio.gather(smpp.serve_forever(), http.serve_forever(), c.deliver())
 
 
 if __name__ == "__main__":

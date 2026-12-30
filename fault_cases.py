@@ -15,6 +15,13 @@ if mode == "cache-submit":
     x = send.send(d, dlr=True)
     (D / "delayed.json").write_text(json.dumps(x))
     assert wait(lambda: statuses().get(d) == "ESME_ROK")
+elif mode == "cache-down":
+    job = json.loads((D / "delayed.json").read_text())["id"]
+    check(
+        "terminal callback while Redis stopped",
+        [e.get("message_status") for e in events() if e.get("id") == job]
+        == ["ESME_ROK", "DELIVRD"],
+    )
 elif mode == "cache-observe":
     x = json.loads((D / "delayed.json").read_text())
     records = [i["message_status"] for i in events() if i.get("id") == x["id"]]
