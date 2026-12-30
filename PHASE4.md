@@ -77,3 +77,9 @@ The [Phase 4 evidence folder](evidence/phase4/) includes sanitized test records.
 - **negative-pacing.json** demonstrates why average-only pacing is disabled by default. The earlier trial reached eight segments in a rolling second against a five-segment limit. This is a deliberate negative control. A client-side pacer does not impose an aggregate limit on independent producers.
 
 Run `python audit_phase4.py state` on a stopped, private lab directory. The report includes event counts, a hash of the synthetic event file, disposition summaries and per-workload comparisons. The handoff flag covers dispatch and pending local work. Consult the individual checks for callback completeness, deadlines and rate limits. The audit exits nonzero on any failed check even when later observations show that the queue drained. Use only test fixtures with synthetic evidence. Never publish raw state or the queue key.
+
+### Sustained load
+
+Two separate offline 30-minute runs used single-part HTTP submissions paced at ten requests per second. The final build processed 18,000 unique queue IDs with 18,000 matching simulator observations, zero duplicate submissions and no outstanding attempts. Two submissions required automatic recovery from the peer journal. HTTP acceptance latency at the 95th percentile was 53.79 ms. See [soak.json](evidence/phase4/soak.json).
+
+The [earlier Phase 4 run](evidence/phase4/intermediate-load.json) also reconciled 18,000 of 18,000, with HTTP p95 of 58.93 ms. It preceded the simulator receipt retention change. Neither load run requested terminal receipts. Receipt behavior is covered separately in outage.json and regression.json. These results measure lab submission, with no prediction of handset delivery, commercial capacity or real carrier performance.

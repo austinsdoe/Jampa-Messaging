@@ -1,0 +1,57 @@
+{
+  "99995": {
+    "blocked_on_wire": 0,
+    "blocked_revoked": 0,
+    "duplicate_submissions": 0,
+    "eligible": 18000,
+    "eligible_accepted": 18000,
+    "eligible_observed_once": 18000,
+    "observed_span_s": 1799.811,
+    "queued": 18000,
+    "unique_ids": 18000
+  },
+  "attempts": {
+    "ESME_ROK": 18000
+  },
+  "binds": 3,
+  "checks": [
+    {
+      "case": "99995 HTTP IDs",
+      "evidence": {
+        "n": 18000,
+        "p95_ms": 53.78900000000001,
+        "seconds": 1799.96
+      },
+      "passed": true
+    },
+    {
+      "case": "99995 observed once",
+      "evidence": {
+        "distinct": 18000,
+        "total": 18000
+      },
+      "passed": true
+    },
+    {
+      "case": "99995 responses",
+      "evidence": {
+        "ESME_ROK": 18000
+      },
+      "passed": true
+    }
+  ],
+  "database_integrity": true,
+  "decisions": {
+    "ESME_ROK": 2
+  },
+  "events": {
+    "bind": 3,
+    "submit": 18000
+  },
+  "events_sha256": "80cda334e2da800ef10eb576eef5a42c1c9331666f0a0c6c09a171131ae7e51e",
+  "handoffs_reconciled": true,
+  "outbox": {},
+  "pending_keys": 0,
+  "pending_peer_receipts": 0,
+  "receiver": {}
+}
