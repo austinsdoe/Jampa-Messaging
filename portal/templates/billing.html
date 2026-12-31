@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import csrffield,badge %}
+{% macro form(op,id='',style='stack') %}<form class="{{style}}" method="post" action="/action/money_{{op}}">{{csrffield()}}<input type="hidden" name="id" value="{{id or uid()}}">{{caller()}}</form>{% endmacro %}
+{% macro select(k,label,options,v='') %}<label>{{label}}<select name="{{k}}">{% for a in options %}<option {{'selected' if a==v}}>{{a}}</option>{% endfor %}</select></label>{% endmacro %}
+{% macro field(k,label,v='',req=true) %}<label>{{label}}<input name="{{k}}" value="{{v}}" {{'required' if req}} maxlength="120"></label>{% endmacro %}
+{% macro money() %}{{select('currency','Currency',books)}}{{field('amount','Amount')}}{% endmacro %}
+{% block content %}
+<div class="row heading"><div><h1>Billing & wallets</h1><p>{{orgs[g.org]}} · {{terms.mode|capitalize}} · {{terms.currency}} per {{terms.buyer}} SMS segment</p></div>
+<div class="tools"><a class="btn ghost" href="?export=csv">Journal CSV</a><a class="btn" href="?export=statement">Statement PDF</a></div></div>
+<div class="equal">
+{% for cc,b in books.items() %}
+<section class="card"><div class="row"><h2>{{cc}} wallet</h2>{{badge('billing currency' if terms.currency==cc else 'secondary')}}</div>
+<p>Available including approved credit</p><h1>{{cc}} {{'%.2f'|format(b.wallet+limits[cc])}}</h1>
+{% for k,v in [('Net balance',b.wallet),('Reserved',b.reserved),('Disputed',b.disputed),('Credit limit',limits[cc])] %}<div class="entry"><span>{{k}}</span><b>{{'%.2f'|format(v)}}</b></div>{% endfor %}
+{% if admin %}<details><summary>Financial breakdown</summary>
+{% for k in ['sales','service','adjustment','tax','supplier','variable','commission','partner','margin'] %}<div class="entry"><span>{{k|capitalize}}</span><b>{{books[cc][k]}}</b></div>{% endfor %}</details>{% endif %}</section>{% endfor %}</div>
+<details class="card"><summary>SMS prices · {{terms.currency}} per segment</summary>
+<p>One-part examples include tax. Final quotes depend on recipient eligibility, route and message length.</p>
+{% for r in rates %}<div class="entry"><span>{{r.code}} v{{r.route_version or r.version}} · {{r.traffic}}{% if admin and not r.unavailable %}<small>Supplier {{r.cost}} · variable {{r.fee}} · commission {{r.commission}} · contribution {{r.contribution}}</small>{% endif %}</span><b>{{r.unavailable or r.total}}</b></div>{% endfor %}</details>
+{% if not admin %}
+<div class="equal"><section class="card"><h2>Fund wallet</h2><p>Simulation only. Never enter a PIN or real payment details.</p>
+{% call form('fund') %}{{select('source','Payment method',sources)}}{{field('payer','Test payer')}}{{money()}}<button>Request payment</button>{% endcall %}</section>
+<section class="card"><h2>Convert funds</h2><p>1 USD = {{terms.rate}} LRD · {{terms.fx_source}} · valid through {{terms.expires[:10]}}</p>
+{% call form('exchange') %}<input type="hidden" name="version" value="{{terms.version}}">{{select('currency','From wallet',books)}}{{field('amount','Amount to convert')}}<button>Convert to other wallet</button>{% endcall %}<p>Only funded balances can be converted. The result rounds down to the nearest cent.</p><a href="/support">Open a billing case →</a></section></div>
+{% else %}
+<section class="card"><h2>Independent review · {{queue|length}}</h2>
+{% for r in queue %}<article class="item"><b>{{r.data.operation|title}} · {{r.actor}}</b><p>{{r.data.reason}}</p>
+{% for k,v in r.data.fields.items() if v %}<span>{{k}} = {{v}} &nbsp;</span>{% endfor %}
+{% if r.actor!=g.user %}{% call form('decide',r.ref,'tools') %}<button name="decision" value="approve">Approve</button><button class="danger" name="decision" value="reject">Reject</button>{% endcall %}
+{% else %}<p>Awaiting a different administrator.</p>{% endif %}</article>{% else %}<p>No decisions pending.</p>{% endfor %}</section>
+<details class="card"><summary>Commercial terms and reseller pricing</summary>
+<p>Applies to future quotes for this workspace. Fractions use 0.20 for 20%. Valid for 30 days from approval.</p>
+{% call form('propose') %}<input type="hidden" name="kind" value="terms">
+<div class="equal">{{select('mode','Account',['prepaid','postpaid'],terms.mode)}}{{select('currency','Billing currency',books,terms.currency)}}
+{% for k in ['buyer','supplier'] %}{{select(k,k|title+' billing event',['submitted','accepted','delivered'],terms[k])}}{% endfor %}
+{% for k,label in [('limit','Credit limit · zero for prepaid'),('agreement','Contract reference'),('rate','LRD per USD'),('fx_source','FX evidence'),('markup','Markup over route price'),('tax','Tax fraction'),('fee','Variable cost USD per segment'),('floor','Minimum contribution fraction'),('partner','Reseller'),('commission','Commission fraction'),('quota','Daily child segment quota'),('cap','Daily reseller limit USD')] %}{{field(k,label,terms[k])}}{% endfor %}</div>
+{{field('reason','Reason for new terms')}}<button>Submit terms for review</button>{% endcall %}</details>
+<details class="card"><summary>Fees, corrections, settlements and close</summary>
+<p>Use the original reference for a refund, dispute resolution, invoice note or variance. Use YYYY-MM for a closed or completed month. Amounts exclude tax.</p>
+{% call form('propose') %}{{select('kind','Operation',['service','credit','debit','refund','resolve','settle','clear','close','reopen'])}}
+{{field('link','Reference or month','',false)}}{{select('label','Service line',['Setup','Monthly service','Consulting'])}}{{select('currency','Currency',books)}}{{field('amount','Amount for fees, notes or settlements','',false)}}{{field('reason','Reason and evidence')}}<button>Request approval</button>{% endcall %}</details>
+<details class="card"><summary>Supplier reconciliation · {{issues|length}} open</summary>
+<p><a href="?export=supplier">Expected supplier CSV</a> · compare synthetic records only</p>
+<form class="stack" method="post" action="/action/money_upload" enctype="multipart/form-data">{{csrffield()}}<input type="file" name="file" required aria-label="Supplier CSV"><button>Import supplier CSV</button></form>
+{% call form('check') %}<button class="ghost">Run reconciliation</button>{% endcall %}
+{% for v in issues %}<article class="item"><b>{{v.data.issue}} · {{v.ref}}</b><p>{{v.data.owner}} · due {{v.data.due[:10]}}</p><small>{{v.data}}</small></article>{% endfor %}</details>
+{% endif %}
+<section class="card"><h2>Payments & receipts</h2>
+{% for p in payments %}<article class="item"><div class="row"><b>{{p.data.source}} · {{p.data.currency}} {{p.data.amount}}</b>{{badge(p.state)}}</div><small>{{p.posted.date()}} · {{p.ref}}</small>
+{% if p.state=='pending' and admin %}{% call form('simulate',p.ref,'tools') %}<button name="result" value="confirmed">Simulate success</button><button class="danger" name="result" value="failed">Simulate failure</button>{% endcall %}{% endif %}
+{% if p.state in ['confirmed','disputed','reversed','resolved'] %}<p><a href="?export=receipt&ref={{p.ref}}">Receipt PDF</a></p>{% endif %}
+{% if p.state=='confirmed' and not admin %}<details><summary>Dispute payment</summary>{% call form('dispute',p.ref) %}{{field('reason','Explain the issue')}}<button>Open dispute</button>{% endcall %}</details>{% endif %}</article>
+{% else %}<p>No payments yet.</p>{% endfor %}</section>
+<section class="card"><h2>Invoices & notes</h2>{% for r in docs %}<article class="item"><div class="row"><a href="?export=invoice&ref={{r.ref}}">{{g.org|upper}}-{{r.seq}} · {{r.data.label}} PDF</a>{{badge(r.status)}}</div><p>{{r.data.currency}} {{r.data.total}} · due {{r.data.due}} · outstanding {{r.outstanding}}</p><small>{{r.ref}}</small></article>{% else %}<p>New service and messaging charges will appear here.</p>{% endfor %}</section>
+<section class="card"><h2>Latest journal entries</h2>{% for x in ledger[:50] %}<div class="entry"><span>#{{x.seq}} · {{x.debit}} → {{x.credit}}<small>{{x.posted.date()}} · {{x.ref}}</small></span><b>{{x.currency}} {{x.amount}}</b></div>{% endfor %}</section>
+{% if admin %}<details class="card"><summary>Financial event history</summary>{% for x in events %}<article class="item"><b>{{x.kind}} · {{x.actor}}</b><p>{{x.posted}} · {{x.ref}}</p><small>{{x.data}}</small></article>{% endfor %}</details>{% endif %}
+{% endblock %}

@@ -113,6 +113,11 @@ class Core:
                 "select pg_advisory_xact_lock(hashtextextended(session_user::text,0))"
             )
             yield c
+            # Optional Phase 7 tables are absent in the standalone core lab.
+            if first(c, "select to_regclass('jampa.billing_queue') as q")["q"]:
+                from portal.money import flush
+
+                flush(c)
 
     def choose(self, c, destination, sender, purpose, template, parts, adapter, limit):
         t = first(c, "select * from tenants")

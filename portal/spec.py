@@ -75,6 +75,9 @@ class Portal(unittest.TestCase):
         return job
 
     def test_auth(self):
+        remaining = 30 - time.time() % 30
+        if remaining < 3:
+            time.sleep(remaining + 0.05)
         c = app.test_client()
         self.assertEqual(c.get("/overview").status_code, 302)
         self.assertEqual(login(c, "owner").status_code, 302)

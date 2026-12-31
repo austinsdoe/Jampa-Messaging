@@ -1,5 +1,7 @@
 # Jampa Messaging | Jasmin carrier lab
 
+[Phase 7 billing, wallets and financial management](PHASE7.md) · [Offline results](evidence/phase7/results.txt)
+
 [Phase 6 customer and administrator portals](PHASE6.md) · [Screenshots and test results](evidence/phase6/)
 
 [Phase 5 core and PostgreSQL lab](PHASE5.md) · [Offline verification evidence](evidence/phase5/)

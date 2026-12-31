@@ -1,0 +1,162 @@
+Jampa Messaging / Phase 7 / 2026-12-31 UTC / synthetic lab
+Python 3.12.16
+postgres (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)
+Chromium headless via Playwright 1.51.0. No real funds or carrier traffic.
+147 automated tests and 18 browser checks
+
+Suite finance7d
+test_access (portal.money_spec.Finance.test_access) ... ok
+test_all_methods (portal.money_spec.Finance.test_all_methods) ... ok
+test_backdating_blocked (portal.money_spec.Finance.test_backdating_blocked) ... ok
+test_cancel (portal.money_spec.Finance.test_cancel) ... ok
+test_capped_prepayment_rollback (portal.money_spec.Finance.test_capped_prepayment_rollback) ... ok
+test_concurrent_confirmations (portal.money_spec.Finance.test_concurrent_confirmations) ... ok
+test_concurrent_parent_limit (portal.money_spec.Finance.test_concurrent_parent_limit) ... ok
+test_dispute (portal.money_spec.Finance.test_dispute) ... ok
+test_disputed_refund (portal.money_spec.Finance.test_disputed_refund) ... ok
+test_docs (portal.money_spec.Finance.test_docs) ... ok
+test_expired_rate (portal.money_spec.Finance.test_expired_rate) ... ok
+test_failed (portal.money_spec.Finance.test_failed) ... ok
+test_foreign_payment (portal.money_spec.Finance.test_foreign_payment) ... ok
+test_fx (portal.money_spec.Finance.test_fx) ... ok
+test_immutable (portal.money_spec.Finance.test_immutable) ... ok
+test_import_invalid (portal.money_spec.Finance.test_import_invalid) ... ok
+test_independent_review (portal.money_spec.Finance.test_independent_review) ... ok
+test_lrd (portal.money_spec.Finance.test_lrd) ... ok
+test_no_roundtrip_gain (portal.money_spec.Finance.test_no_roundtrip_gain) ... ok
+test_notes (portal.money_spec.Finance.test_notes) ... ok
+test_once (portal.money_spec.Finance.test_once) ... ok
+test_overdue (portal.money_spec.Finance.test_overdue) ... ok
+test_partial (portal.money_spec.Finance.test_partial) ... ok
+test_partner_cap (portal.money_spec.Finance.test_partner_cap) ... ok
+test_payment_replay_and_refund (portal.money_spec.Finance.test_payment_replay_and_refund) ... ok
+test_pending_expiration (portal.money_spec.Finance.test_pending_expiration) ... ok
+test_poisoned_quote (portal.money_spec.Finance.test_poisoned_quote) ... ok
+test_postpaid (portal.money_spec.Finance.test_postpaid) ... ok
+test_postpaid_no_borrowed_fx (portal.money_spec.Finance.test_postpaid_no_borrowed_fx) ... ok
+test_precision (portal.money_spec.Finance.test_precision) ... ok
+test_price_threshold (portal.money_spec.Finance.test_price_threshold) ... ok
+test_provider_verification (portal.money_spec.Finance.test_provider_verification) ... ok
+test_racing_reservations (portal.money_spec.Finance.test_racing_reservations) ... ok
+test_reconciliation_drift (portal.money_spec.Finance.test_reconciliation_drift) ... ok
+test_rejected_fee (portal.money_spec.Finance.test_rejected_fee) ... ok
+test_reseller_limit (portal.money_spec.Finance.test_reseller_limit) ... ok
+test_settlement (portal.money_spec.Finance.test_settlement) ... ok
+test_split_tax (portal.money_spec.Finance.test_split_tax) ... ok
+test_stale_terms (portal.money_spec.Finance.test_stale_terms) ... ok
+test_submission (portal.money_spec.Finance.test_submission) ... ok
+test_supplier_file (portal.money_spec.Finance.test_supplier_file) ... ok
+test_supplier_late (portal.money_spec.Finance.test_supplier_late) ... ok
+test_tenant (portal.money_spec.Finance.test_tenant) ... ok
+test_unknown (portal.money_spec.Finance.test_unknown) ... ok
+test_variance (portal.money_spec.Finance.test_variance) ... ok
+Ran 45 tests in 7.554s
+OK
+
+Suite moneyweb7d
+PASS customer payment request
+PASS admin confirmation and receipt PDF
+PASS USD to LRD exchange
+PASS independent service approval and invoice PDF
+PASS independently versioned terms
+PASS disputed balance
+PASS populated customer and admin responsive views
+
+Suite test7d
+test_approval (portal.spec.Portal.test_approval) ... ok
+test_approver_removed (portal.spec.Portal.test_approver_removed) ... ok
+test_auth (portal.spec.Portal.test_auth) ... ok
+test_bad_upload (portal.spec.Portal.test_bad_upload) ... ok
+test_cancel (portal.spec.Portal.test_cancel) ... ok
+test_controls (portal.spec.Portal.test_controls) ... ok
+test_copy (portal.spec.Portal.test_copy) ... ok
+test_cross_workspace (portal.spec.Portal.test_cross_workspace) ... ok
+test_csrf (portal.spec.Portal.test_csrf) ... ok
+test_csv (portal.spec.Portal.test_csv) ... ok
+test_csv_stale (portal.spec.Portal.test_csv_stale) ... ok
+test_expired_invite (portal.spec.Portal.test_expired_invite) ... ok
+test_exports (portal.spec.Portal.test_exports) ... ok
+test_headers (portal.spec.Portal.test_headers) ... ok
+test_idle (portal.spec.Portal.test_idle) ... ok
+test_invitation (portal.spec.Portal.test_invitation) ... ok
+test_performance (portal.spec.Portal.test_performance) ... ok
+test_permission (portal.spec.Portal.test_permission) ... ok
+test_platform_stop (portal.spec.Portal.test_platform_stop) ... ok
+test_preview_volume (portal.spec.Portal.test_preview_volume) ... ok
+test_privilege (portal.spec.Portal.test_privilege) ... ok
+test_recovery (portal.spec.Portal.test_recovery) ... ok
+test_revocation (portal.spec.Portal.test_revocation) ... ok
+test_roles (portal.spec.Portal.test_roles) ... ok
+test_scheduled (portal.spec.Portal.test_scheduled) ... ok
+test_session_revoke (portal.spec.Portal.test_session_revoke) ... ok
+test_stale_export (portal.spec.Portal.test_stale_export) ... ok
+test_test_grant (portal.spec.Portal.test_test_grant) ... ok
+test_xss (portal.spec.Portal.test_xss) ... ok
+Ran 29 tests in 11.783s
+OK
+10 concurrent sessions, 30 reads, p95 seconds 0.252
+1000 eligible preview seconds 1.074
+
+Suite browser7d
+PASS overview
+PASS 360px summary
+PASS mobile navigation
+PASS campaign preview and submission
+PASS keyboard approval
+PASS approved dispatch
+PASS empty tenant and cross-tenant denial
+PASS customer to support resolution
+PASS independent restart
+PASS all navigation and width checks Owner
+PASS all navigation and width checks Admin
+
+Suite core7c
+test_backoff (core.spec.Tests.test_backoff) ... ok
+test_bad_inputs (core.spec.Tests.test_bad_inputs) ... ok
+test_budget (core.spec.Tests.test_budget) ... ok
+test_cancel (core.spec.Tests.test_cancel) ... ok
+test_ciphertext (core.spec.Tests.test_ciphertext) ... ok
+test_claim (core.spec.Tests.test_claim) ... ok
+test_corridors (core.spec.Tests.test_corridors) ... ok
+test_corrupt_envelope (core.spec.Tests.test_corrupt_envelope) ... ok
+test_cross_tenant_receipt (core.spec.Tests.test_cross_tenant_receipt) ... ok
+test_duplicate_receipt (core.spec.Tests.test_duplicate_receipt) ... ok
+test_elapsed_during_deferral (core.spec.Tests.test_elapsed_during_deferral) ... ok
+test_encoding (core.spec.Tests.test_encoding) ... ok
+test_expired (core.spec.Tests.test_expired) ... ok
+test_failover (core.spec.Tests.test_failover) ... ok
+test_fair_cycle (core.spec.Tests.test_fair_cycle) ... ok
+test_fence (core.spec.Tests.test_fence) ... ok
+test_gateway_status (core.spec.Tests.test_gateway_status) ... ok
+test_grant (core.spec.Tests.test_grant) ... ok
+test_history (core.spec.Tests.test_history) ... ok
+test_international_ledger (core.spec.Tests.test_international_ledger) ... ok
+test_isolation (core.spec.Tests.test_isolation) ... ok
+test_lifecycle (core.spec.Tests.test_lifecycle) ... ok
+test_no_laundering (core.spec.Tests.test_no_laundering) ... ok
+test_old_revision (core.spec.Tests.test_old_revision) ... ok
+test_parts (core.spec.Tests.test_parts) ... ok
+test_per_destination_cap (core.spec.Tests.test_per_destination_cap) ... ok
+test_per_provider_cap (core.spec.Tests.test_per_provider_cap) ... ok
+test_quota (core.spec.Tests.test_quota) ... ok
+test_reference_collision (core.spec.Tests.test_reference_collision) ... ok
+test_rejected (core.spec.Tests.test_rejected) ... ok
+test_retry (core.spec.Tests.test_retry) ... ok
+test_revoke_corridor (core.spec.Tests.test_revoke_corridor) ... ok
+test_rollback (core.spec.Tests.test_rollback) ... ok
+test_route_disallowed_after_rate_change (core.spec.Tests.test_route_disallowed_after_rate_change) ... ok
+test_same_key (core.spec.Tests.test_same_key) ... ok
+test_suspended (core.spec.Tests.test_suspended) ... ok
+test_uncertainty (core.spec.Tests.test_uncertainty) ... ok
+Ran 37 tests in 8.785s
+OK
+
+Suite unit7c
+Ran 36 tests in 0.278s
+OK
+
+Additional verification
+PASS migration and restart with a new payment
+Phase 6 copy retained 10 members and matching oldest message ID.
+USD 10.00 before payment, USD 13.00 after one simulated USD 3.00 payment and restart. Two journal rows.
+PASS Bash syntax and Ruff E9,F,B

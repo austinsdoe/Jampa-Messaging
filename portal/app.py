@@ -28,6 +28,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from core.engine import Denied, first, lab, need
 
+from . import money, finance
 from .store import (
     ORGS,
     ROLES,
@@ -57,7 +58,7 @@ pages = {
     "analyst": "overview messages reports support",
     "finance": "overview reports billing support",
     "developer": "overview integrations support",
-    "admin": "overview organizations routes controls messages reports support audit",
+    "admin": "overview organizations routes controls messages reports billing support audit",
     "support": "overview messages support",
 }
 titles = {
@@ -67,7 +68,7 @@ titles = {
     "organizations": "Organizations",
     "controls": "Review queue",
     "support": "Support",
-    "billing": "Usage & costs",
+    "billing": "Billing & wallets",
     "audit": "Audit log",
     "team": "Team access",
     "senders": "Sender IDs",
@@ -422,6 +423,8 @@ def view(page):
         page=page, days=days, q=q, cutoff=now(), title=titles.get(page, page.title())
     )
     with identity() as auth, g.core.tx() as c:
+        if page == "billing":
+            return finance.dashboard(c, data)
         data["tenant"] = first(c, "select * from tenants")
         if page in ("overview", "reports", "billing", "messages"):
             s = stats(c, days)
@@ -771,6 +774,10 @@ def campaigns(c, auth, op):
             "scheduled": bool(when),
             "rows": rows,
             "total": str(price),
+            "charge": str(
+                sum(Decimal(r["charge"]["total"]) for r in rows if "charge" in r)
+            ),
+            "currency": money.terms(c)["currency"],
             "versions": {g.user: g.version},
         }
         c.execute(
@@ -962,6 +969,12 @@ def action(op):
             log(auth, g.org, g.user, "Opt-out", mask(phone))
             return redirect("/contacts")
         with g.core.tx() as c:
+            if op.startswith("money_"):
+                require("admin", "owner", "finance")
+                result = finance.action(c, op[6:], val)
+                log(auth, g.org, g.user, op, request.form.get("id", ""))
+                flash(result)
+                return redirect("/billing")
             dest = "contacts"
             msg = "Changes saved"
             if op in ("contact", "delete", "upload", "import"):
@@ -1065,6 +1078,7 @@ def schedule():
     for org in ORGS:
         core = lab(org)
         with identity() as auth, core.tx() as c:
+            money.maintenance(c)
             c.execute(
                 "update drafts set status='expired' where expires<=now() and status in ('pending','approved','paused','draft')"
             )

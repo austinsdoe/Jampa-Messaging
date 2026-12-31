@@ -18,6 +18,7 @@ from cryptography.fernet import Fernet
 from psycopg.rows import dict_row
 from werkzeug.security import generate_password_hash
 
+from . import money
 from core.engine import Core, Denied, audit, first, lab, need, plan
 
 ROOT = Path(os.environ["LABPG"])
@@ -95,6 +96,7 @@ def preview(core, c, body, phones):
             "select phone,label from contacts where phone=any(%s)", (phones,)
         )
     }
+    contract = money.terms(c)
     rows = []
     for phone in sorted(set(phones)):
         try:
@@ -122,6 +124,13 @@ def preview(core, c, body, phones):
                     parts=len(parts),
                     encoding=enc,
                     cost=str(cost),
+                    charge={
+                        k: str(v)
+                        for k, v in money.quote(
+                            contract, r["buy"], r["sell"], len(parts)
+                        ).items()
+                        if k in ("total", "version", "currency")
+                    },
                 )
             )
         except Denied as exc:
@@ -171,6 +180,7 @@ def dispatch(c, core, d, auth):
             family="batch",
             max_cost=row["cost"],
         )
+        money.flush(c)
         # Complete only this campaign's own work. Do not consume unrelated queue entries.
         lease = first(
             c,
@@ -195,6 +205,7 @@ def dispatch(c, core, d, auth):
                 part,
                 "delivered",
             )
+        money.flush(c)
         audit(c, job, "campaign", campaign=str(d["id"]))
     c.execute("update drafts set status='completed' where id=%s", (d["id"],))
     return len(current)

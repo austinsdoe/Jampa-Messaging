@@ -2,6 +2,7 @@ import json
 import logging
 import os
 import threading
+import time
 
 import pyotp
 from playwright.sync_api import sync_playwright
@@ -26,6 +27,9 @@ def sign(browser, name, w=1400):
     pw, seed, _ = creds[name]
     p.fill("[name=login]", name)
     p.fill("[name=password]", pw)
+    remaining = 30 - time.time() % 30
+    if remaining < 3:
+        time.sleep(remaining + 0.05)
     p.fill("[name=otp]", pyotp.TOTP(seed).now())
     p.click("button[type=submit],.signin button")
     assert p.url.endswith("overview"), p.locator("body").inner_text()[:300]

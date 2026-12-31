@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 unset PYTHONOPTIMIZE PGHOST PGHOSTADDR PGSERVICE PGDATABASE PGUSER PGOPTIONS PGPASSWORD PGPORT
 export PYTHONDONTWRITEBYTECODE=1
 mode=${1:-serve}
-case "$mode" in serve|test|browser|check) ;; *) exit 2;; esac
+case "$mode" in serve|test|browser|check|finance|moneyweb) ;; *) exit 2;; esac
 export PGHOST=127.0.0.1 PGPORT=15437 PGDATABASE=postgres PGUSER=$(id -un)
 temp=$(mktemp -d /tmp/jampapg.XXXXXXXX)
 export LABPG=$temp
@@ -42,6 +42,7 @@ if [[ "$LABPG" == "$temp" ]];then
     for file in core/001.sql core/002.sql; do psql -X -q -v ON_ERROR_STOP=1 -f "$file"; done
     python -m core.fixture
     python -m portal.store
+    psql -X -q -v ON_ERROR_STOP=1 -f portal/004.sql
     if [[ "$persist" == 1 ]];then
         pg_ctl -D "$LABPG/db" -m fast -w stop
         running=0
@@ -50,13 +51,29 @@ if [[ "$LABPG" == "$temp" ]];then
         export LABPG="$base/portal"
     fi
 fi
-if [[ "$persist" == 1 ]];then start;fi
-if [[ "$mode" != test ]];then unset PGUSER PGPASSFILE;fi
+if [[ "$persist" == 1 ]];then
+    start
+    export PGPASSFILE="$LABPG/pass"
+    missing=$(psql -XAt -v ON_ERROR_STOP=1 -c "select to_regclass('jampa.journal') is null")
+    if [[ "$missing" == t ]]; then
+        psql -X -q -v ON_ERROR_STOP=1 -f portal/004.sql
+    fi
+fi
+if [[ ! -e "$LABPG/payment.key" ]]; then
+    python -c 'import secrets; print(secrets.token_hex(32))' >"$LABPG/payment.key"
+fi
+if [[ "$mode" != test && "$mode" != finance ]];then unset PGUSER PGPASSFILE;fi
 case "$mode" in
 serve) printf 'Local simulation. In another terminal run python -m portal.codes %q owner\n' "$LABPG"; python -m portal.app ;;
 check) python -c 'from portal.store import identity,first,lab
 with identity() as c:print("Members",first(c,"select count(*) n from members")["n"])
-with lab("school").tx() as c:print("Oldest message ID",first(c,"select id from messages order by created,id")["id"])' ;;
+from portal.money import book
+with lab("school").tx() as c:
+    print("Journal entries",first(c,"select count(*) n from journal")["n"])
+    print("USD wallet",book(c,"USD")["wallet"])
+    print("Oldest message ID",first(c,"select id from messages order by created,id")["id"])' ;;
 test) python -m unittest -v portal.spec ;;
+finance) python -m unittest -v portal.money_spec ;;
+moneyweb) python -m portal.money_browser ;;
 browser) python -m portal.browser ;;
 esac

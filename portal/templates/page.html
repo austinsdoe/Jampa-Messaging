@@ -6,7 +6,7 @@
 {% if not tenant.enabled %}<div class="warn">Sending suspended. Reports and support remain available.</div>{% endif %}
 {% if page in ('overview','reports','billing') %}
 <div class="metrics">
-{% for label,value,small,sym in [('Messages',total,'SMS · current period','messages'),('Delivery rate',rate,delivered|string+' of '+accepted|string+' accepted','approvals'),('Estimated cost','USD %.2f'|format(spent),'Committed · simulation','billing'),('Needs attention',attention,'Rejected, failed or on hold','support')] %}
+{% for label,value,small,sym in [('Messages',total,'SMS · current period','messages'),('Delivery rate',rate,delivered|string+' of '+accepted|string+' accepted','approvals'),('Base route estimate','USD %.2f'|format(spent),'USD before markup and tax','billing'),('Needs attention',attention,'Rejected, failed or on hold','support')] %}
 <article><div class="row">{{label}}{{icon(sym)}}</div><strong>{{value}}</strong><small>{{small}}</small></article>{% endfor %}
 </div>
 {% if page=='overview' %}
@@ -19,8 +19,6 @@
 <div class="row"><small>Daily totals · UTC</small><details><summary>View data</summary>{% for dt,n in series %}<small>{{dt}} · {{n}}</small>{% endfor %}</details></div></section>
 <section class="card"><h2>Delivery status</h2>{% for status,n in states.most_common(5) %}<div class="statusline"><div class="row"><span>{{status|capitalize}}</span><b>{{n}}</b></div><progress value="{{n}}" max="{{total}}" class="{{status}}" aria-label="{{status}}"></progress></div>{% else %}<p>No messages in this period.</p>{% endfor %}
 <div class="row bottom"><span>{{issues}} open cases</span><a href="/support">Support →</a></div>{% if 'approvals' in g.nav %}<a href="/approvals">{{pending}} awaiting approval →</a>{% endif %}</section></div>
-{% elif page=='billing' %}
-<section class="card"><h2>Spending controls</h2><p>Approved exposure ceiling &nbsp; <b>{{tenant.currency}} {{'%.2f'|format(tenant.cap)}}</b></p><p>Reserved in period &nbsp; USD {{'%.2f'|format(reserved)}}</p><p>Estimates for testing only. Wallet funding, invoices and settlement are disabled until billing is connected.</p><a href="/support">Open a billing dispute →</a></section>
 {% else %}
 <section class="card"><h2>Delivery breakdown</h2><p>Confirmed rate = delivered ÷ provider accepted, including pending receipts. Current states below are mutually exclusive.</p><div class="tools">{% for status,n in states.items() %}{{badge(status)}} <b>{{n}}</b>{% endfor %}</div><p>Delivered latency p95 &nbsp; {{latency}} seconds · Current opt-outs &nbsp; {{optouts}}</p><small>Source · Local PostgreSQL message and attempt records. Exports are generated on request.</small></section>
 {% endif %}
@@ -53,10 +51,10 @@
 <div class="tools"><button>Preview campaign</button><button class="ghost" formaction="/action/template">Save template</button></div></form></section>{% endif %}
 <section class="card"><h2>{{'Approval inbox' if page=='approvals' else 'Campaign history'}}</h2>
 {% for d in drafts %}<article class="item"><div class="row"><h3>{{d.title}}</h3>{{badge(d.status)}}</div>
-<p class="sample">{{d.text}}</p><p>{{d.author}} · {{d.due.strftime('%d %b %Y %H:%M')}} UTC · USD {{'%.2f'|format(d.snapshot.total|float)}} estimated</p>
+<p class="sample">{{d.text}}</p><p>{{d.author}} · {{d.due.strftime('%d %b %Y %H:%M')}} UTC · {{d.snapshot.currency}} {{d.snapshot.charge}} maximum including tax</p>
 {% if d.note %}<p>{{d.note}}</p>{% endif %}
 <details><summary>{{d.snapshot.rows|selectattr('cost','defined')|list|length}} eligible · {{d.snapshot.rows|selectattr('reason','defined')|list|length}} excluded</summary>
-{% for r in d.snapshot.rows %}<div class="entry"><span>{{mask(r.phone)}}{% if not r.reason %} · {{d.text|replace('{name}',samples.get(r.phone,'[removed]'))}}{% endif %}</span><span>{% if r.reason %}{{r.reason}}{% else %}{{r.encoding}} · {{r.parts}} part(s) · {{r.route}} v{{r.version}} · USD {{'%.2f'|format(r.cost|float)}}{% endif %}</span></div>{% endfor %}</details>
+{% for r in d.snapshot.rows %}<div class="entry"><span>{{mask(r.phone)}}{% if not r.reason %} · {{d.text|replace('{name}',samples.get(r.phone,'[removed]'))}}{% endif %}</span><span>{% if r.reason %}{{r.reason}}{% else %}{{r.encoding}} · {{r.parts}} part(s) · {{r.route}} v{{r.version}} · {{r.charge.currency}} {{r.charge.total}}{% endif %}</span></div>{% endfor %}</details>
 <div class="tools">{% if page=='campaigns' %}<a href="/campaigns?copy={{d.id}}#new">Edit as new draft</a>{% endif %}{% if d.status=='draft' and g.user==d.author %}{{action('submit','Request approval',d.id)}}{% endif %}
 {% if d.status=='pending' and g.user!=d.author and g.role in ('owner','approver') %}{{action('approve','Approve',d.id)}}<form method="post" class="tools" action="/action/reject">{{csrffield()}}<input type="hidden" name="id" value="{{d.id}}"><input name="note" placeholder="Reason for rejection" aria-label="Reason for rejection" required><button class="danger">Reject</button></form>{% endif %}
 {% if d.status=='approved' and g.role in ('operator','owner') and d.due<=cutoff %}{{action('simulate','Simulate send',d.id)}}{% endif %}
