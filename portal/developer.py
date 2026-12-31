@@ -16,7 +16,7 @@ from flask import (
 from psycopg.types.json import Jsonb
 from cryptography.fernet import InvalidToken
 from .store import ORGS, ROOT, Bound, vault, digest
-from . import money, hooks
+from . import money, hooks, risk
 from core.engine import lab, first, need, Denied, plan
 
 bp = Blueprint("developer", __name__, url_prefix="/v1")
@@ -371,6 +371,8 @@ def verify(c, f, ref, x):
             "update challenges set consumed=%s,attempts=attempts+1 where id=%s",
             (ok, row["id"]),
         )
+        if not ok and row["attempts"] >= 4:
+            risk.signal(c, "Verification failures")
         if ok or row["attempts"] >= 4:
             g.drop = ref
     return 200, dict(verified=ok)
@@ -582,8 +584,10 @@ def handle(op, scope, ref=""):
         if not key:
             return response(401, dict(error="invalid_key"))
         if ipaddress.ip_address(request.remote_addr or "0.0.0.0") not in key["network"]:
+            risk.signal(c, "API network")
             return response(403, dict(error="ip_denied"))
         if scope not in key["scopes"]:
+            risk.signal(c, "API scope")
             return response(403, dict(error="scope_denied"))
         n = first(
             c,
@@ -591,6 +595,7 @@ def handle(op, scope, ref=""):
             str(key["family"]),
         )
         if n["n"] >= 240 or n["k"] >= 60:
+            risk.signal(c, "API rate")
             return response(429, dict(error="rate_limit"))
         audit(c, key["family"], "call:" + op, g.rid)
         try:
@@ -598,6 +603,8 @@ def handle(op, scope, ref=""):
                 status, data = perform(c, core, key, op, ref)
         except Fault as exc:
             status, data = exc.status, dict(error=exc.code)
+            if exc.code == "otp_limit":
+                risk.signal(c, "OTP limit")
             if status == 429:
                 audit(c, key["family"], "abuse_review", g.rid)
         except Denied as exc:

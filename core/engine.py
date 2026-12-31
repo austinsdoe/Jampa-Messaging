@@ -112,12 +112,29 @@ class Core:
             c.execute(
                 "select pg_advisory_xact_lock(hashtextextended(session_user::text,0))"
             )
-            yield c
-            # Optional Phase 7 tables are absent in the standalone core lab.
-            if first(c, "select to_regclass('jampa.billing_queue') as q")["q"]:
-                from portal.money import flush
+            schema = first(
+                c,
+                "select to_regclass('jampa.protection') safety,to_regclass('jampa.billing_queue') billing,to_regclass('jampa.api_keys') api",
+            )
+            need(not schema["api"] or schema["safety"], "Security migration required")
+            failure = None
+            if schema["safety"]:
+                from portal import risk
 
-                flush(c)
+                c.safety = []
+            try:
+                with c.transaction():
+                    yield c
+                    if schema["billing"]:
+                        from portal.money import flush
+
+                        flush(c)
+            except Denied as exc:
+                failure = exc
+            if schema["safety"]:
+                risk.persist(c)
+        if failure is not None:
+            raise failure
 
     def choose(self, c, destination, sender, purpose, template, parts, adapter, limit):
         t = first(c, "select * from tenants")
@@ -259,6 +276,10 @@ class Core:
                 adapter,
                 Decimal(max_cost),
             )
+            if hasattr(c, "safety"):
+                from portal import risk
+
+                risk.check(c, destination, route, cost, template)
             used = first(
                 c,
                 """select coalesce(sum(amount),0) as spent,coalesce(sum(parts) filter(where created>=date_trunc('day',now() at time zone 'UTC') at time zone 'UTC'),0) as volume
@@ -367,6 +388,10 @@ class Core:
                 m["snapshot"]["adapter"],
                 m["ceiling"],
             )
+            if hasattr(c, "safety"):
+                from portal import risk
+
+                risk.check(c, m["destination"], r, cost, m["template"], m["id"])
         except Denied:
             return "held"
         if r != m["snapshot"] or t["revision"] != m["revision"] or cost != m["ceiling"]:

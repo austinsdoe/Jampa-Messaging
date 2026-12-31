@@ -20,12 +20,23 @@ LR = "+231000000001"
 
 
 def session_for(user):
+    from .security import fingerprint
+    from importlib.metadata import version
+
+    with app.test_request_context(
+        "/",
+        environ_base={
+            "REMOTE_ADDR": "127.0.0.1",
+            "HTTP_USER_AGENT": "Werkzeug/" + version("werkzeug"),
+        },
+    ):
+        binding = fingerprint(True)
     token = secrets.token_urlsafe()
     with identity() as c:
         ver = first(c, "select version from members where login=%s", user)["version"]
         c.execute(
-            "insert into sessions(token,login,version) values(%s,%s,%s)",
-            (digest(token), user, ver),
+            "insert into sessions(token,login,version,binding) values(%s,%s,%s,%s)",
+            (digest(token), user, ver, binding),
         )
     client = app.test_client()
     with client.session_transaction() as s:

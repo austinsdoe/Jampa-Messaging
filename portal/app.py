@@ -28,7 +28,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from core.engine import Denied, first, lab, need
 
-from . import money, finance, developer, audience, studio
+from . import money, finance, developer, audience, studio, security
 from .store import (
     ORGS,
     ROLES,
@@ -54,16 +54,17 @@ app.config.update(
     TRUSTED_HOSTS=["localhost", "127.0.0.1"],
 )
 pages = {
-    "owner": "overview contacts studio inbox campaigns approvals messages senders reports billing integrations team support audit",
+    "owner": "overview contacts studio inbox campaigns approvals messages senders reports billing integrations team support security audit",
     "operator": "overview contacts studio inbox campaigns messages senders support",
     "approver": "overview studio approvals messages reports support",
     "analyst": "overview studio messages reports support",
     "finance": "overview studio reports billing support",
     "developer": "overview integrations support",
-    "admin": "overview organizations routes controls studio inbox messages reports billing support audit",
+    "admin": "overview organizations routes controls studio inbox messages reports billing support security audit",
     "support": "overview inbox messages support",
 }
 titles = {
+    "security": "Security center",
     "studio": "Campaign studio",
     "inbox": "SMS inbox",
     "overview": "Overview",
@@ -138,9 +139,13 @@ def guard():
             c,
             """update sessions s set touched=now() from members m where s.token=%s and m.login=s.login and m.active and s.version=m.version
           and s.created>now()-interval '12 hours' and s.touched>now()-case when m.tenant='platform' then interval '15 minutes' else interval '30 minutes' end
-          returning m.login,m.role,m.tenant,m.version""",
+          returning m.login,m.role,m.tenant,m.version,s.binding""",
             sid(),
         )
+        if u and not hmac.compare_digest(u["binding"], security.fingerprint(True)):
+            c.execute("delete from sessions where token=%s", (sid(),))
+            security.notice(c, u, "Session changed")
+            u = None
     if not u:
         session.clear()
         return redirect("/login")
@@ -174,6 +179,9 @@ def login():
     if request.method == "POST":
         user = val("login").lower()
         with identity() as c:
+            if security.throttle(c):
+                flash("Please wait before signing in again.")
+                return render_template("login.html", mode="login"), 429
             u = first(c, "select * from members where login=%s for update", user)
             step = int(time.time() // 30)
             ok = (
@@ -198,12 +206,27 @@ def login():
                 session["version"] = u["version"]
                 session["sid"] = secrets.token_urlsafe(32)
                 c.execute(
-                    "insert into sessions(token,login,version) values(%s,%s,%s)",
-                    (sid(), user, u["version"]),
+                    "insert into sessions(token,login,version,binding) values(%s,%s,%s,%s)",
+                    (sid(), user, u["version"], security.fingerprint(True)),
                 )
+                last = first(
+                    c,
+                    "select source from signals where login=%s and kind='Signed in' order by stamp desc limit 1",
+                    user,
+                )
+                if last and last["source"] != security.fingerprint():
+                    security.notice(c, u, "New sign-in source")
+                security.notice(c, u, "Signed in")
                 log(c, u["tenant"], user, "Signed in")
                 return redirect("/overview")
-            if u:
+            security.notice(c, u, "Denied")
+            if u and (not u["locked_until"] or u["locked_until"] < now()):
+                if u["failures"] >= 4:
+                    security.notice(c, u, "Account locked")
+                    c.execute("delete from sessions where login=%s", (user,))
+                    c.execute(
+                        "update members set version=version+1 where login=%s", (user,)
+                    )
                 c.execute(
                     """update members set failures=failures+1,locked_until=case when failures>=4 then now()+interval '5 minutes' else locked_until end where login=%s""",
                     (user,),
@@ -250,24 +273,34 @@ def recover():
         pw = val("password", 256)
         need(len(pw) >= 12, "Use at least 12 characters.")
         with identity() as c:
+            if security.throttle(c):
+                return render_template(
+                    "error.html", message="Please wait before trying again."
+                ), 429
             u = first(
                 c,
                 "select * from members where login=%s and active and recovery=%s for update",
                 user,
                 digest(val("recovery")),
             )
-            need(
+            if not (
                 u
+                and u["last_step"] < int(time.time() // 30)
                 and pyotp.TOTP(vault().decrypt(u["seed"].encode()).decode()).verify(
-                    val("otp")
-                ),
-                "Recovery evidence invalid.",
-            )
+                    val("otp", 10)
+                )
+            ):
+                security.notice(c, u, "Denied")
+                return render_template(
+                    "error.html", message="Recovery evidence invalid."
+                ), 400
             new = secrets.token_urlsafe(20)
             c.execute(
                 "update members set password=%s,version=version+1,recovery=%s,failures=0,locked_until=null,last_step=%s where login=%s",
                 (generate_password_hash(pw), digest(new), int(time.time() // 30), user),
             )
+            c.execute("delete from sessions where login=%s", (user,))
+            security.notice(c, u, "Account recovery")
             log(c, u["tenant"], user, "Recovered account")
             session.clear()
         return render_template("login.html", mode="enrolled", user=user, recovery=new)
@@ -434,6 +467,8 @@ def view(page):
         title=titles.get(page, page.title()),
     )
     with identity() as auth, g.core.tx() as c:
+        if page == "security":
+            return security.dashboard(c, auth, data)
         if page in ("studio", "inbox"):
             return studio.view(c, data)
         if page == "integrations":
@@ -948,10 +983,14 @@ def action(op):
                 "No active grant.",
             )
             with g.core.tx() as c:
-                studio.incoming(c, g.core, "manual-"+secrets.token_hex(16), phone, "STOP")
+                studio.incoming(
+                    c, g.core, "manual-" + secrets.token_hex(16), phone, "STOP"
+                )
             log(auth, g.org, g.user, "Opt-out", mask(phone))
             return redirect("/contacts")
         with g.core.tx() as c:
+            if op.startswith("security_"):
+                return security.manage(c, auth, op[9:], val)
             if op.startswith("studio_"):
                 return studio.manage(c, auth, op[7:], val)
             if op.startswith("api_"):

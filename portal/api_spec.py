@@ -133,6 +133,7 @@ class Api(unittest.TestCase):
 
     def test_stop_after_enqueue(self):
         from .studio import incoming
+
         row = self.send()
         core = lab("school")
         with core.tx() as c:
@@ -523,7 +524,9 @@ class Api(unittest.TestCase):
         self.assertEqual(query("select count(*) from subscriptions where active"), 0)
 
     def test_maximum_batch(self):
-        # Seed valid quotes without bypassing the public per-minute limit for submission.
+        # Exercise 100 distinct permitted destinations under the recipient rate ceiling.
+        query("""insert into permissions select 'school','+2310005'||n,'LR','fixture','JAMPA','service','notice',
+            now()+interval '1 hour',false,'99900071' from generate_series(10000,10099) n""")
         with self.core.tx() as c:
             ids = [
                 str(
@@ -532,7 +535,7 @@ class Api(unittest.TestCase):
                         self.core,
                         self.key["family"],
                         "quotes",
-                        dict(NOTICE, reference=f"item-{i}"),
+                        dict(NOTICE, to=f"+2310005{10000 + i}", reference=f"item-{i}"),
                         "",
                     )[1]["id"]
                 )

@@ -434,3 +434,31 @@ class Campaign(unittest.TestCase):
         for raw in (b"a" * 5242881, b"phone,name\n" + b"bad,m\n" * 10001):
             with self.assertRaises(Denied), self.core.tx() as c:
                 audience.preview(c, raw, "x.csv", "phone", "name", "owner")
+
+    def test_freeze_pauses_approved_run(self):
+        self.approve()
+        self.assertEqual(
+            post(self.user, "security_freeze", reason="Synthetic risk").status_code, 302
+        )
+        try:
+            self.tick()
+            self.assertEqual(self.state(), "paused")
+            self.assertEqual(self.count(), 0)
+            self.assertEqual(
+                query("select count(*) from finance_events where kind='invoice'"), 0
+            )
+        finally:
+            query("update protection set frozen=false")
+
+    def test_freeze_holds_automatic_reply(self):
+        self.template("Call the test help desk", "HELP")
+        self.assertEqual(
+            post(self.user, "security_freeze", reason="Synthetic incident").status_code,
+            302,
+        )
+        try:
+            self.receive("HELP")
+            self.assertIn("Security hold", query("select notes from inbox_sms"))
+            self.assertEqual(query("select count(*) from messages"), 0)
+        finally:
+            query("update protection set frozen=false")

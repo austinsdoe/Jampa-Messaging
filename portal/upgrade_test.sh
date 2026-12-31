@@ -30,6 +30,9 @@ from core.engine import lab
 with lab("school").tx() as c:
     from portal.studio import incoming
     incoming(c,lab("school"),"stop-restart","+231000000002","STOP")
+    from portal import risk
+    risk.signal(c,"Abuse report")
+    c.execute("update protection set daily=32,revision=revision+1")
     token,key=d.issue(c,"Restart",d.SCOPES,"127.0.0.1/32")
 headers={"Authorization":"Bearer "+token,"Idempotency-Key":"restart-trial"}
 client=app.test_client()
@@ -58,6 +61,10 @@ with core.tx() as c:
     assert first(c,"select count(*) n from inbox_sms")["n"]==1
     assert first(c,"select bool_and(suppressed) ok from permissions where destination='+231000000002'")["ok"]
     print("PASS STOP persists across restart and replay")
+    assert first(c,"select daily=32 and revision=2 ok from protection")["ok"]
+    assert first(c,"select count(*) n from safety_cases where rule='Abuse report'")["n"]==1
+    print("PASS security policy, history and incident survive database restart")
+    assert first(c,"select count(*) n from safety_log where kind='Abuse report'")["n"]==1
     d.tick(c,core)
     assert first(c,"select count(*) n from inbound")["n"]==3
     assert first(c,"select count(*) n from finance_events where kind='invoice'")["n"]==1
