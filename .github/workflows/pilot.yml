@@ -16,7 +16,7 @@ jobs:
       - name: Install on a fresh runner and exercise offline services
         run: |
           set -euo pipefail
-          sudo bash ops/install.sh
+          sudo env JAMPA_EPHEMERAL_RUNNER="$GITHUB_RUN_ID" bash ops/phase12.sh
           sudo jampa-pilot status
           sudo env JAMPA_EPHEMERAL_RUNNER="$GITHUB_RUN_ID" bash ops/runner-check.sh
       - name: Report container health
