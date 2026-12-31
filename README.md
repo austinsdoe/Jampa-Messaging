@@ -1,6 +1,6 @@
 # Jampa Messaging | Jasmin carrier lab
 
-[Phase 11 private infrastructure pilot](PHASE11.md) · [Docker Compose](ops/compose.yaml) · [Qualification results](evidence/phase11/results.txt)
+[Phase 11 private infrastructure pilot](PHASE11.md) · [Dashboard](evidence/phase11/infrastructure.png) · [Docker Compose](ops/compose.yaml) · [Qualification results](evidence/phase11/results.txt)
 
 [Phase 10 security and abuse management](PHASE10.md) · [Security center](evidence/phase10/security-center.png) · [Verification](evidence/phase10/results.txt)
 

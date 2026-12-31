@@ -1,6 +1,6 @@
 # Phase 11 • Jampa Messaging private infrastructure pilot
 
-[Installer](ops/install.sh) · [Compose](ops/compose.yaml) · [Service controller](ops/control.sh) · [Local qualification](evidence/phase11/results.txt)
+[Dashboard](evidence/phase11/infrastructure.png) · [Installer](ops/install.sh) · [Compose](ops/compose.yaml) · [Service controller](ops/control.sh) · [Local qualification](evidence/phase11/results.txt) · [Docker qualification](evidence/phase11/docker.txt)
 
 This is a single-host engineering pilot for synthetic traffic. Keep customer onboarding, public ingress, live payments and carrier connections disabled. Use a dedicated Ubuntu VM. Do not install alongside another project or on a server holding real records.
 
@@ -112,3 +112,11 @@ The upgrade input is a pristine Phase 10 checkout. For gateway tests use the pin
 ## Release boundaries
 
 Single-host recovery does not provide high availability. Database and web processes share a service identity in this pilot. Production deployment requires independent privilege and secret management, external alert routing, off-host backup custody, sustained load qualification, verified commercial operator integration, payment settlement and an independent security review. No real carrier or payment credentials are required here.
+
+### Dashboard and supervisor drill
+
+[Browser harness](tests/phase11/panel.sh) uses a separate disposable portal and a running gateway heartbeat. Run it with GATEWAY_STATUS set to the absolute path of the gateway service's status JSON on a separate isolated sandbox sharing only that status file. The portal and the gateway test core each bind PostgreSQL on local port 15437, so give them separate network namespaces. The harness trusts the generated TLS key for the browser run, signs into the synthetic account, checks all nine indicators at three widths, stops only its own scheduler and verifies supervisor failure and database recovery.
+
+### Verified deployment evidence
+
+The [Ubuntu runner](https://github.com/austinsdoe/Jampa-Messaging/actions/runs/53009946687) installed both images from commit 1e7ceeb2a4a77544b29e961ecc2bf1fdb68822a4. It verified encrypted recovery, restart and key persistence, five short health samples, deployment over existing state and rollback after deliberately failing the web entrypoint. The installed code and Docker configuration are unchanged in the evidence update. The two test tags exist only on the disposable runner. This run excludes VirtualBox acceptance, a full 72-hour window and live operation. The older 18,000-message endurance mode was not repeated in this phase.

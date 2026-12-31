@@ -1,6 +1,6 @@
 Jampa Messaging | Phase 11 | 2026-12-31
 Python 3.12.16 | PostgreSQL 17.12 | Chromium headless 156 | Jasmin 0.11.1 | Redis 8.0.2 | RabbitMQ 4.0.5
-282 automated tests + 62 service and integration checks + 120 gateway assertions + 1 monitor probe = 465 passed
+282 automated tests + 66 service and integration checks + 120 gateway assertions + 1 monitor probe = 469 passed
 Upgrade baseline 9826bcde59c2f6fb1f63effa111cfdd5f2354e3e
 Local final runs only. Repeated unit-suite invocations inside gateway startup are excluded.
 Monitor observation bounded to 100 seconds. This is not a 72-hour stability result.
@@ -552,3 +552,9 @@ PASS 99994 external accounting
 
 GATEWAY MONITOR
 PASS synthetic Jasmin domestic, outbound and inbound receipts
+
+SUPERVISION AND OPERATIONS VIEW
+PASS administrator sees all nine healthy platform indicators
+PASS desktop tablet mobile infrastructure views
+PASS scheduler failure propagates to service supervisor
+PASS database restart after supervisor failure
