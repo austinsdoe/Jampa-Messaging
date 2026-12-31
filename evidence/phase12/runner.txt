@@ -1,0 +1,51 @@
+Phase 12 | Ubuntu 24.04 temporary GitHub runner | 2026-12-31
+https://github.com/austinsdoe/Jampa-Messaging/actions/runs/53011692082
+Checkout 22259d7dff5530b6a56db59bf58bac19eab9b145
+Job 164142841828 | success | selected output
+The runner invoked ops/phase12.sh directly with the dedicated disposable-host exception.
+The PuTTY launcher was syntax checked, linted and tested with stubbed guest commands.
+VirtualBox guest acceptance and 72 hours of observation have not been executed.
+The failure injection and release rollback ran only on the disposable runner.
+
+2026-12-31T17:52:34.2820502Z PASS HTTPS, authenticator form and loopback-only publishing
+2026-12-31T17:52:36.9808906Z Ran 36 tests in 0.196s
+2026-12-31T17:52:45.9104947Z PASS gateway accepted first
+2026-12-31T17:52:46.4128600Z PASS Jasmin receipt reconciled
+2026-12-31T17:52:46.4279835Z PASS same key returns original resource
+2026-12-31T17:52:46.4848656Z PASS gateway accepted late
+2026-12-31T17:52:47.1431238Z PASS gateway accepted blocked
+2026-12-31T17:52:48.3060356Z PASS suspension enforced after Jasmin enqueue
+2026-12-31T17:52:48.6561382Z PASS prior receipts settle while suspended
+2026-12-31T17:52:48.6562762Z PASS only eligible wires observed
+2026-12-31T17:52:48.6635874Z PASS two commitments and one release
+2026-12-31T17:52:48.6824329Z PASS verified gateway-in
+2026-12-31T17:52:49.0746996Z PASS receipt gateway-in
+2026-12-31T17:52:49.0816812Z PASS other tenant isolated while school suspended
+2026-12-31T17:52:49.1068985Z PASS verified gateway-out
+2026-12-31T17:52:49.6574777Z PASS receipt gateway-out
+2026-12-31T17:52:49.6575783Z PASS four total eligible transmissions
+2026-12-31T17:52:50.0646985Z Testing test
+2026-12-31T17:53:01.6663568Z Ran 29 tests in 6.951s
+2026-12-31T17:53:01.8490813Z Testing api
+2026-12-31T17:53:13.7964478Z Ran 45 tests in 7.103s
+2026-12-31T17:53:13.7965836Z Testing finance
+2026-12-31T17:53:22.0759458Z Ran 45 tests in 3.679s
+2026-12-31T17:53:22.2576087Z Testing security
+2026-12-31T17:53:31.1160722Z Ran 39 tests in 4.275s
+2026-12-31T17:53:31.2993147Z Testing campaign
+2026-12-31T17:53:43.5130478Z Ran 38 tests in 7.682s
+2026-12-31T17:53:43.6962499Z Testing volume
+2026-12-31T17:53:48.7829271Z PASS imported 10000 unique synthetic contacts
+2026-12-31T17:53:51.4742712Z PASS preview and approval in 3.16 seconds since start
+2026-12-31T17:54:35.3302968Z PASS 1000 simulated deliveries, 9000 exclusions, 1000 invoices, USD 20 charged, USD 9 contribution
+2026-12-31T17:54:38.9555880Z PASS restored identities, encrypted messages, tenant policies and account reads
+2026-12-31T17:54:39.3071630Z PASS isolated recovery drill
+2026-12-31T17:54:40.3429269Z PHASE12 PASS | 22259d7dff5530b6a56db59bf58bac19eab9b145 | synthetic traffic only
+2026-12-31T17:54:42.9078094Z PASS restored identities, encrypted messages, tenant policies and account reads
+2026-12-31T17:54:43.2656753Z PASS isolated recovery drill
+2026-12-31T17:54:49.0877878Z PASS Docker restart preserves private state
+2026-12-31T17:55:50.2097810Z PASS 5 samples over 61 seconds
+2026-12-31T17:56:14.8437964Z PASS versioned deployment on existing state
+2026-12-31T17:56:59.2329193Z PASS failed candidate automatically rolled back with matching data
+2026-12-31T17:56:59.2628552Z jampa-pilot-web-1 Up 16 seconds (healthy)
+2026-12-31T17:56:59.2628957Z jampa-pilot-gateway-1 Up 16 seconds (healthy)
