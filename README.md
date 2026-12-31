@@ -1,5 +1,7 @@
 # Jampa Messaging | Jasmin carrier lab
 
+[Phase 6 customer and administrator portals](PHASE6.md) · [Screenshots and test results](evidence/phase6/)
+
 [Phase 5 core and PostgreSQL lab](PHASE5.md) · [Offline verification evidence](evidence/phase5/)
 
 Phase 4 adds automatic reconciliation, idempotent HTTP submissions and persistent HTTP callbacks. See [recovery rules and test coverage](PHASE4.md). This is an isolated engineering lab with simulated accounts and locally generated traffic. Do not deploy it as a messaging service or connect it to a carrier. Do not reuse its credentials.

@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block content %}<a href="/messages">← Message log</a><h1>{{title}}</h1><section class="card"><div class="row"><h2>{{mask(row.destination)}}</h2>{{badge(row.state)}}</div><p><code>{{row.id}}</code></p><p>{{row.sender}} · {{row.purpose}} · {{row.encoding}} · {{row.parts}} part(s) · USD {{'%.2f'|format(row.ceiling)}} estimated</p><p>Route {{row.route}} · Version {{row.version}}</p>
+{% for s in parts %}<p>Part {{s.part}} · {{s.units}} units &nbsp; {{badge(s.status)}}</p>{% endfor %}</section>
+<section class="card"><h2>Event history · UTC</h2>{% for e in events %}<div class="entry"><span>{{e.event|replace('_',' ')|capitalize}}</span><time>{{e.stamp.strftime('%d %b %Y %H:%M:%S')}}</time></div>{% endfor %}</section>{% endblock %}

@@ -1,0 +1,22 @@
+{% from 'macros.html' import csrffield,action,icon,badge,brand %}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{title|default('Access')}} · Jampa Messaging</title><link rel="stylesheet" href="/static/style.css"><script defer src="/static/ui.js"></script></head>
+<body>
+{% if g.user %}
+<a href="#content" class="skip">Skip to content</a>
+<aside id="rail">
+{{brand()}}
+<p class="eyebrow">{{'Operations' if g.staff else 'Customer portal'}}</p>
+{% if g.staff %}
+<form action="/action/switch" method="post" class="switch">{{csrffield()}}<label>Workspace<select name="org">{% for key,n in orgs.items() %}<option value="{{key}}" {{'selected' if key==g.org}}>{{n}}</option>{% endfor %}</select></label><button>Open</button></form>
+{% else %}<div class="org">{{orgs[g.org]}}</div>{% endif %}
+<nav>{% for x in g.nav %}<a href="/{{x}}" {% if page==x %}aria-current="page"{% endif %}>{{icon(x)}}{{titles.get(x,x.title())}}</a>{% endfor %}</nav>
+<footer>Jampa Technologies<br>Monrovia, Liberia</footer>
+</aside>
+<div class="workspace">
+<header><button id="menu" aria-controls="rail" aria-expanded="false" aria-label="Menu">{{icon('menu')}}</button><div class="crumb">{{'Administration' if g.staff else 'Workspace'}} <b>/</b> {{orgs[g.org]}}</div><span class="sim">Simulation</span><details class="account"><summary><span>{{g.user[:2]|upper}}</span><b>{{g.user}}<small>{{g.role|title}}</small></b>⌄</summary><div><form action="/logout" method="post">{{csrffield()}}<button class="ghost">Sign out</button></form>{{action('revoke_all','Sign out everywhere','','danger')}}</div></details></header>
+<main id="content">
+{% else %}<main class="auth">{% endif %}
+{% for msg in get_flashed_messages() %}<div class="flash" role="status">{{msg}}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>{% if g.user %}</div>{% endif %}</body></html>

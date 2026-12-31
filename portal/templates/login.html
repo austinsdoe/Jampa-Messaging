@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block content %}<div class="signin"><div class="intro">{{brand()}}<div><p class="eyebrow">LIBERIA &nbsp; / &nbsp; SMS OPERATIONS</p><h1>Keep every message<br>in sight.</h1><p>Review campaigns, track delivery and manage your team in one workspace.</p></div><small>Jampa Technologies &nbsp; · &nbsp; Monrovia, Liberia</small></div>
+<section><span class="sim">Simulation</span><h1>{{{'login':'Welcome back','recover':'Reset password','join':'Join your team','enrolled':'Save your access codes'}[mode]}}</h1>
+{% if mode=='enrolled' %}<p>Account <b>{{user}}</b></p>{% if seed %}<p>Add this key to your authenticator</p><code>{{seed}}</code>{% endif %}<p>Store this one-time recovery code privately</p><code>{{recovery}}</code><p><a href="/login">Continue to sign in</a></p>
+{% else %}<form method="post" class="stack">{{csrffield()}}
+{% if mode=='join' %}<label>Invitation code<input name="invite" required></label>{% else %}<label>Username<input name="login" autocomplete="username" required></label>{% endif %}
+<label>{{'Password' if mode=='login' else 'New password (12+ characters)'}}<input type="password" name="password" autocomplete="{{'current-password' if mode=='login' else 'new-password'}}" required></label>
+{% if mode=='recover' %}<label>Recovery code<input required name="recovery"></label>{% endif %}
+{% if mode!='join' %}<label>Authenticator code<input name="otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required></label>{% endif %}
+<button>{{{'login':'Sign in','join':'Activate account','recover':'Reset password'}[mode]}} →</button></form>
+<div class="row"><a href="{{'/recover' if mode=='login' else '/login'}}">{{'Recover access' if mode=='login' else 'Sign in'}}</a><a href="/join">Accept invitation</a></div>{% endif %}</section></div>{% endblock %}
