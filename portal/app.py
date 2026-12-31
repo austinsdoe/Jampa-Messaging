@@ -28,7 +28,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from core.engine import Denied, first, lab, need
 
-from . import money, finance
+from . import money, finance, developer
 from .store import (
     ORGS,
     ROLES,
@@ -44,6 +44,7 @@ from .store import (
 )
 
 app = Flask(__name__)
+app.register_blueprint(developer.bp)
 app.config.update(
     SECRET_KEY=(ROOT / "session.key").read_bytes(),
     SESSION_COOKIE_HTTPONLY=True,
@@ -52,7 +53,7 @@ app.config.update(
     TRUSTED_HOSTS=["localhost", "127.0.0.1"],
 )
 pages = {
-    "owner": "overview contacts campaigns approvals messages senders reports billing team support audit",
+    "owner": "overview contacts campaigns approvals messages senders reports billing integrations team support audit",
     "operator": "overview contacts campaigns messages senders support",
     "approver": "overview approvals messages reports support",
     "analyst": "overview messages reports support",
@@ -118,6 +119,8 @@ def headers(r):
 
 @app.before_request
 def guard():
+    if request.blueprint == "developer":
+        return
     if request.method == "POST" and (
         not session.get("csrf")
         or not hmac.compare_digest(
@@ -423,6 +426,8 @@ def view(page):
         page=page, days=days, q=q, cutoff=now(), title=titles.get(page, page.title())
     )
     with identity() as auth, g.core.tx() as c:
+        if page == "integrations":
+            return developer.console(c, data)
         if page == "billing":
             return finance.dashboard(c, data)
         data["tenant"] = first(c, "select * from tenants")
@@ -969,6 +974,9 @@ def action(op):
             log(auth, g.org, g.user, "Opt-out", mask(phone))
             return redirect("/contacts")
         with g.core.tx() as c:
+            if op.startswith("api_"):
+                require("owner", "developer")
+                return developer.manage(c, op[4:])
             if op.startswith("money_"):
                 require("admin", "owner", "finance")
                 result = finance.action(c, op[6:], val)
@@ -1079,6 +1087,7 @@ def schedule():
         core = lab(org)
         with identity() as auth, core.tx() as c:
             money.maintenance(c)
+            developer.tick(c, core)
             c.execute(
                 "update drafts set status='expired' where expires<=now() and status in ('pending','approved','paused','draft')"
             )

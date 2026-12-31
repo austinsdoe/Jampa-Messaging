@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 unset PYTHONOPTIMIZE PGHOST PGHOSTADDR PGSERVICE PGDATABASE PGUSER PGOPTIONS PGPASSWORD PGPORT
 export PYTHONDONTWRITEBYTECODE=1
 mode=${1:-serve}
-case "$mode" in serve|test|browser|check|finance|moneyweb) ;; *) exit 2;; esac
+case "$mode" in serve|test|browser|check|finance|moneyweb|api|apiweb|clients|contract) ;; *) exit 2;; esac
 export PGHOST=127.0.0.1 PGPORT=15437 PGDATABASE=postgres PGUSER=$(id -un)
 temp=$(mktemp -d /tmp/jampapg.XXXXXXXX)
 export LABPG=$temp
@@ -59,10 +59,17 @@ if [[ "$persist" == 1 ]];then
         psql -X -q -v ON_ERROR_STOP=1 -f portal/004.sql
     fi
 fi
+missing=$(psql -XAt -v ON_ERROR_STOP=1 -c "select to_regclass('jampa.api_keys') is null")
+if [[ "$missing" == t ]]; then
+    psql -X -q -v ON_ERROR_STOP=1 -f portal/005.sql
+fi
+if [[ ! -e "$LABPG/api.key" ]]; then
+    python -c 'import secrets; print(secrets.token_hex(32))' >"$LABPG/api.key"
+fi
 if [[ ! -e "$LABPG/payment.key" ]]; then
     python -c 'import secrets; print(secrets.token_hex(32))' >"$LABPG/payment.key"
 fi
-if [[ "$mode" != test && "$mode" != finance ]];then unset PGUSER PGPASSFILE;fi
+if [[ "$mode" != test && "$mode" != finance && "$mode" != api ]];then unset PGUSER PGPASSFILE;fi
 case "$mode" in
 serve) printf 'Local simulation. In another terminal run python -m portal.codes %q owner\n' "$LABPG"; python -m portal.app ;;
 check) python -c 'from portal.store import identity,first,lab
@@ -73,6 +80,10 @@ with lab("school").tx() as c:
     print("USD wallet",book(c,"USD")["wallet"])
     print("Oldest message ID",first(c,"select id from messages order by created,id")["id"])' ;;
 test) python -m unittest -v portal.spec ;;
+api) python -m unittest -v portal.api_spec ;;
+apiweb) python -m portal.api_browser ;;
+contract) python -m unittest -v portal.contract_spec ;;
+clients) python -m portal.clients ;;
 finance) python -m unittest -v portal.money_spec ;;
 moneyweb) python -m portal.money_browser ;;
 browser) python -m portal.browser ;;

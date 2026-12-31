@@ -1,5 +1,7 @@
 # Jampa Messaging | Jasmin carrier lab
 
+[Phase 8 developer sandbox](PHASE8.md) · [OpenAPI](portal/static/openapi.json) · [Example clients](examples/) · [Verification](evidence/phase8/results.txt)
+
 [Phase 7 billing, wallets and financial management](PHASE7.md) · [Offline results](evidence/phase7/results.txt)
 
 [Phase 6 customer and administrator portals](PHASE6.md) · [Screenshots and test results](evidence/phase6/)

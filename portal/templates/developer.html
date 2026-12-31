@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import csrffield,action,badge %}
+{% block content %}
+<div class="row heading"><div><h1>Developer sandbox</h1><p>{{orgs[g.org]}} · API v1 · Simulated SMS and billing</p></div>
+<a class="btn ghost" download href="/static/openapi.json">OpenAPI 3.1</a></div>
+{% if secret %}<section class="card"><h2>One-time value</h2><p>Copy privately before leaving. This value will not appear in the activity log.</p><code id="issued">{{secret}}</code></section>{% endif %}
+<div class="equal">
+<section class="card"><h2>Access keys</h2><p>Use one key per integration. Grant only the permissions it needs.</p>
+<details><summary>Create sandbox key</summary><form class="stack" action="/action/api_issue" method="post">{{csrffield()}}
+<label>Application name<input name="label" required maxlength="48"></label>
+<label>Allowed network<input name="network" required value="127.0.0.1/32"></label>
+{% for scope in scopes %}<label class="tick"><input type="checkbox" name="scope" value="{{scope}}">{{scope}}</label>{% endfor %}<button>Issue key</button></form></details>
+{% for k in keys %}<article class="item"><div class="row"><b>{{k.label}}</b>{{badge('active' if k.active else 'revoked')}}</div>
+<p>•••• {{k.hint}} · {{k.network}}</p><small>{{k.scopes|join(' · ')}}</small>
+{% if k.active and (g.role=='owner' or 'billing:read' not in k.scopes) %}<div class="tools">{{action('api_rotate','Rotate',k.id)}}{{action('api_revoke','Revoke',k.id,'danger')}}</div>{% endif %}</article>{% else %}<p>No keys issued yet.</p>{% endfor %}</section>
+<section class="card"><h2>Test inbox</h2><p>Use a verification ID to view the simulated handset code once. Codes expire after five minutes and disappear on restart.</p>
+<form class="stack" method="post" action="/action/api_inbox">{{csrffield()}}<label>Verification ID<input name="id" required maxlength="32"></label><button class="ghost">Read test code</button></form>
+<p>Requests are limited to 60 per minute per key family and 240 per workspace. Only approved synthetic destinations are eligible.</p></section></div>
+<section class="card"><h2>API explorer</h2><p>Run requests against this local workspace. Successful sends affect its demo wallet. Reuse the request key only when retrying the same operation.</p>
+<div class="stack" id="explorer">
+<label>Bearer key<input type="password" autocomplete="off" id="bearer" placeholder="jmp_test_…"></label>
+<label>Operation<select id="operation"></select></label><p id="description"></p>
+<label id="resourceLabel">Resource ID<input id="resource"></label>
+<label id="retryLabel">Idempotency key<input id="retry"></label>
+<label id="payloadLabel">Request JSON<textarea id="payload" rows="8"></textarea></label>
+<div class="tools"><button type="button" id="execute">Run request</button><button class="ghost" type="button" id="fresh">New request key</button></div>
+<pre class="api-result" id="result" aria-live="polite">Choose an operation to start.</pre></div></section>
+<section class="card"><h2>Webhook subscriptions</h2><p>Only the built-in receiver is enabled. Rotate a signing secret to display a fresh value once.</p>
+{% for s in subscriptions %}<article class="item"><b>{{s.url}}</b> {{badge('active' if s.active else 'paused')}}<p>Subscription {{s.id}} · Signing key {{s.kid}}</p><div class="tools">{{action('api_rotate_hook','Rotate signing secret',s.id)}}{% if not s.active %}{{action('api_enable','Resume',s.id)}}{% endif %}</div></article>{% else %}<p>Create a subscription in the explorer before sending.</p>{% endfor %}</section>
+<section class="card"><h2>Event deliveries</h2>
+{% for d in deliveries %}<details><summary>#{{d.seq}} · {{d.status}} · {{d.state}} · {{d.history|length}} attempts</summary><small>{{d.id}}</small>
+{% for a in d.history %}<p>HTTP {{a.status}} · {{a.time}} UTC epoch · retry delay {{a.delay}} seconds</p>{% endfor %}
+{% if d.state=='dead' %}{{action('api_replay','Replay event',d.id)}}{% endif %}</details>{% else %}<p>No events queued.</p>{% endfor %}</section>
+<details class="card"><summary>Recent API activity</summary>{% for row in logs %}<p>{{row.stamp}} · {{row.action}} · {{row.resource}}</p>{% endfor %}</details>
+<script src="/static/explorer.js" defer></script>
+{% endblock %}
