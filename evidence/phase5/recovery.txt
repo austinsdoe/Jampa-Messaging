@@ -1,0 +1,10 @@
+waiting for server to start.... done
+server started
+PASS 1000 durable jobs and 100 idempotent replays
+waiting for server to shut down.... done
+server stopped
+waiting for server to start.... done
+server started
+PASS crash recovery held two possible handoffs and retained 998 pending jobs
+PASS concurrent simulation accepted all 998 pending jobs once
+PASS restored tenant isolation, 1000 encrypted payloads, balances and audit history

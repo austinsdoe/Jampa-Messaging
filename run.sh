@@ -19,7 +19,7 @@ for port in [4369,6379,5672,25672,2775,2776,1401,14000,8988,8989,8990,9080]:
 PY
 python prep.py
 python guard.py
-python -m unittest -v
+env -u JAMPA_PHASE5 python -m unittest -v
 cleanup() {
  for pid in ${worker_pid:-} ${gateway_pid:-} ${carrier_pid:-} ${rabbit_pid:-} ${redis_pid:-} ${epmd_pid:-}; do kill -TERM "$pid" 2>/dev/null || true; done
 }
@@ -44,6 +44,12 @@ gateway(){
 if [[ "${1:-}" == boundary ]]; then source boundary.sh; python -c "import json; assert all(json.loads(r)['passed'] for r in open('state/tests.jsonl'))"; exit; fi
 if [[ "${1:-}" == faults ]]; then gateway; source faults.sh; python -c "import json; assert all(json.loads(r)['passed'] for r in open('state/tests.jsonl'))"; exit; fi
 gateway
+if [[ "${1:-}" == core ]]; then
+    test -n "${JAMPA_PHASE5:-}"
+    python -m core.gateway
+    python -c "import json; rows=list(map(json.loads,open('state/tests.jsonl'))); assert rows and all(r['passed'] for r in rows)"
+    exit
+fi
 if [[ "${1:-}" == outage ]]; then
     kill -TERM "$redis_pid"
     wait "$redis_pid"

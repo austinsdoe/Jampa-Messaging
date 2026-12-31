@@ -1,0 +1,15 @@
+{"case": "gateway accepted first", "passed": true, "evidence": null}
+{"case": "Jasmin receipt reconciled", "passed": true, "evidence": null}
+{"case": "same key returns original resource", "passed": true, "evidence": null}
+{"case": "gateway accepted late", "passed": true, "evidence": null}
+{"case": "gateway accepted blocked", "passed": true, "evidence": null}
+{"case": "suspension enforced after Jasmin enqueue", "passed": true, "evidence": null}
+{"case": "prior receipts settle while suspended", "passed": true, "evidence": null}
+{"case": "only eligible wires observed", "passed": true, "evidence": null}
+{"case": "two commitments and one release", "passed": true, "evidence": null}
+{"case": "verified gateway-in", "passed": true, "evidence": null}
+{"case": "receipt gateway-in", "passed": true, "evidence": null}
+{"case": "other tenant isolated while school suspended", "passed": true, "evidence": null}
+{"case": "verified gateway-out", "passed": true, "evidence": null}
+{"case": "receipt gateway-out", "passed": true, "evidence": null}
+{"case": "four total eligible transmissions", "passed": true, "evidence": null}

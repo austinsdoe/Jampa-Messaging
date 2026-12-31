@@ -30,6 +30,16 @@ def init():
 def claim(mid, dst):
     if isinstance(dst, bytes):
         dst = dst.decode("ascii")
+    if os.getenv("JAMPA_PHASE5"):
+        from core.worker import allowed
+
+        if not allowed(mid, dst):
+            with db() as c:
+                c.execute(
+                    "insert or ignore into attempts values(?,?,?,?)",
+                    (mid, dst, "denied", time.time()),
+                )
+            return False
     with db() as c:
         c.execute("begin immediate")
         reason = c.execute(

@@ -1,0 +1,44 @@
+waiting for server to start.... done
+server started
+test_backoff (core.spec.Tests.test_backoff) ... ok
+test_bad_inputs (core.spec.Tests.test_bad_inputs) ... ok
+test_budget (core.spec.Tests.test_budget) ... ok
+test_cancel (core.spec.Tests.test_cancel) ... ok
+test_ciphertext (core.spec.Tests.test_ciphertext) ... ok
+test_claim (core.spec.Tests.test_claim) ... ok
+test_corridors (core.spec.Tests.test_corridors) ... ok
+test_corrupt_envelope (core.spec.Tests.test_corrupt_envelope) ... ok
+test_cross_tenant_receipt (core.spec.Tests.test_cross_tenant_receipt) ... ok
+test_duplicate_receipt (core.spec.Tests.test_duplicate_receipt) ... ok
+test_elapsed_during_deferral (core.spec.Tests.test_elapsed_during_deferral) ... ok
+test_encoding (core.spec.Tests.test_encoding) ... ok
+test_expired (core.spec.Tests.test_expired) ... ok
+test_failover (core.spec.Tests.test_failover) ... ok
+test_fair_cycle (core.spec.Tests.test_fair_cycle) ... ok
+test_fence (core.spec.Tests.test_fence) ... ok
+test_gateway_status (core.spec.Tests.test_gateway_status) ... ok
+test_grant (core.spec.Tests.test_grant) ... ok
+test_history (core.spec.Tests.test_history) ... ok
+test_international_ledger (core.spec.Tests.test_international_ledger) ... ok
+test_isolation (core.spec.Tests.test_isolation) ... ok
+test_lifecycle (core.spec.Tests.test_lifecycle) ... ok
+test_no_laundering (core.spec.Tests.test_no_laundering) ... ok
+test_old_revision (core.spec.Tests.test_old_revision) ... ok
+test_parts (core.spec.Tests.test_parts) ... ok
+test_per_destination_cap (core.spec.Tests.test_per_destination_cap) ... ok
+test_per_provider_cap (core.spec.Tests.test_per_provider_cap) ... ok
+test_quota (core.spec.Tests.test_quota) ... ok
+test_reference_collision (core.spec.Tests.test_reference_collision) ... ok
+test_rejected (core.spec.Tests.test_rejected) ... ok
+test_retry (core.spec.Tests.test_retry) ... ok
+test_revoke_corridor (core.spec.Tests.test_revoke_corridor) ... ok
+test_rollback (core.spec.Tests.test_rollback) ... ok
+test_route_disallowed_after_rate_change (core.spec.Tests.test_route_disallowed_after_rate_change) ... ok
+test_same_key (core.spec.Tests.test_same_key) ... ok
+test_suspended (core.spec.Tests.test_suspended) ... ok
+test_uncertainty (core.spec.Tests.test_uncertainty) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 8.145s
+
+OK

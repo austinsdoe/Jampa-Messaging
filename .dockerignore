@@ -2,3 +2,4 @@ state
 evidence
 .git
 __pycache__
+core/
