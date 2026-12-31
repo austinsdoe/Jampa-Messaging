@@ -5,7 +5,8 @@ umask 077
 [[ $EUID == 0 ]] || { echo "Run through sudo"; exit 1; }
 cd "$(dirname "$(realpath "$0")")/.."
 export PILOT_ROOT=/var/lib/jampa-pilot
-export RELEASE=$(cat RELEASE)
+RELEASE=$(cat RELEASE)
+export RELEASE
 [[ "$RELEASE" =~ ^[0-9a-f]{40}$ ]]
 unset DOCKER_CONTEXT DOCKER_HOST COMPOSE_FILE COMPOSE_PROJECT_NAME
 export DOCKER_HOST=unix:///var/run/docker.sock
@@ -23,7 +24,8 @@ start(){
     dc exec -T gateway python -m ops.status gateway || return 1
 }
 backup(){
-    local target="$store/$(date -u +%Y%m%dT%H%M%S%N)-$RELEASE.age"
+    local target
+    target="$store/$(date -u +%Y%m%dT%H%M%S%N)-$RELEASE.age"
     local tmp="$target.tmp"
     web python -m ops.recovery backup "$(cat "$base/recipient")" >"$tmp" || { rm -f "$tmp"; return 1; }
     test -s "$tmp"

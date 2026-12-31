@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 [[ "$ID" == ubuntu && "$VERSION_ID" == 24.04 && $(uname -m) == x86_64 ]]
 export DEBIAN_FRONTEND=noninteractive
 unset DOCKER_HOST DOCKER_CONTEXT
-git_here(){ git -c safe.directory="$PWD" "$@"; }
+git_here(){ git --no-optional-locks -c safe.directory="$PWD" "$@"; }
 test -z "$(git_here status --porcelain)"
 release=$(git_here rev-parse HEAD)
 base=/opt/jampa-pilot

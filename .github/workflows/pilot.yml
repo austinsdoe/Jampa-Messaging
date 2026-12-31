@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install on a fresh runner and exercise offline services
@@ -18,7 +18,7 @@ jobs:
           set -euo pipefail
           sudo bash ops/install.sh
           sudo jampa-pilot status
-          sudo bash ops/runner-check.sh
+          sudo env JAMPA_EPHEMERAL_RUNNER="$GITHUB_RUN_ID" bash ops/runner-check.sh
       - name: Report container health
         if: always()
         run: sudo docker ps -a --format '{{.Names}} {{.Status}}'
