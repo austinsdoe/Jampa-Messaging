@@ -19,7 +19,7 @@ OTP = dict(to=LR, purpose="login", device="lab", session="local")
 
 class Api(unittest.TestCase):
     def setUp(self):
-        query("""truncate messages,receipts,backoff,api_keys,api_log,api_retry,api_quotes,subscriptions,inbound cascade;
+        query("""truncate optouts,inbox_sms,messages,receipts,backoff,api_keys,api_log,api_retry,api_quotes,subscriptions,inbound cascade;
     delete from finance_events where ref!='initial';delete from journal where ref!='demo-opening';update journal set amount=10;update tenants set enabled=true; update permissions set suppressed=false""")
         self.core = lab("school")
         self.token, self.key = self.issue()
@@ -130,6 +130,16 @@ class Api(unittest.TestCase):
         x = dict(quote_id=self.quote())
         query("update permissions set suppressed=true")
         self.call("messages", x, 422)
+
+    def test_stop_after_enqueue(self):
+        from .studio import incoming
+        row = self.send()
+        core = lab("school")
+        with core.tx() as c:
+            incoming(c, core, "stop-api", LR, "STOP")
+        self.tick()
+        self.assertEqual(self.call("messages/" + row["id"])["status"], "held")
+        self.assertEqual(self.call("balance")["USD"]["net"], "10.00000000")
 
     def test_suspension(self):
         row = self.send()

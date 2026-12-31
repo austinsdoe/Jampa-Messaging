@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import csrffield,badge %}
+{% block content %}
+<div class="row heading"><div><h1>SMS inbox</h1><p>Test code {{channel[0]}} · {{channel[1]}} · English · Standard simulated SMS charges for replies</p></div>
+<form class="tools"><input name="q" aria-label="Search threads" placeholder="Keyword, owner or last four" value="{{q}}"><button>Search</button></form></div>
+{% if edit %}<details class="card"><summary>Simulate inbound SMS</summary><form class="stack" method="post" action="/action/studio_incoming">{{csrffield()}}
+<label>Event reference<input required name="event" maxlength="96"></label><label>Originating number<input required name="phone" placeholder="+231000000001"></label><label>Inbound message<textarea required name="text" maxlength="459"></textarea></label><button>Receive message</button></form></details>{% endif %}
+<section class="card"><h2>Recent threads</h2><p>STOP blocks all sending to that number in this workspace. START requests review. HELP opens a support thread. Unrecognized keywords are quarantined.</p>
+{% for x in rows %}<article class="item"><div class="row"><b>{{mask(x.phone)}} · {{x.keyword}}</b>{{badge(x.status)}}</div>
+<p class="sample">{{x.text}}</p><small>{{x.received}} · {{x.agent or 'Unassigned'}}{% if x.replied %} · Replied {{x.replied}}{% endif %}</small>
+<details><summary>Manage thread</summary><form class="stack" method="post" action="/action/studio_thread">{{csrffield()}}<input type="hidden" name="id" value="{{x.id}}">
+<label>Assign to me and set status<select name="status">{% for k in ['assigned','open','pending','closed'] %}<option>{{k}}</option>{% endfor %}</select></label>
+<label>Internal notes · never sent<textarea name="notes" maxlength="500">{{x.notes}}</textarea></label><button>Update thread</button></form></details>
+{% if x.keyword=='START' and g.role=='owner' and not x.evidence %}<form method="post" class="tools" action="/action/studio_renew">{{csrffield()}}<input name="id" type="hidden" value="{{x.id}}"><label>Separate opt-in evidence<input name="evidence" minlength="5" required></label><button>Verify service opt-in</button></form>
+{% elif edit and x.keyword not in ('STOP','START') and not x.reply %}<a href="/studio?thread={{x.id}}#compose-run">Prepare reviewed reply →</a>{% endif %}
+</article>{% else %}<p>No matching messages.</p>{% endfor %}</section>{% endblock %}

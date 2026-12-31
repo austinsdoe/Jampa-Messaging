@@ -61,7 +61,7 @@ def query(sql):
 class Portal(unittest.TestCase):
     def setUp(self):
         query(
-            "truncate drafts,cases,imports,desk.changes; update desk.members set active=true,failures=0,last_step=-1,locked_until=null; update tenants set enabled=true; update permissions set suppressed=false;update routes set healthy=true"
+            "truncate optouts,inbox_sms,drafts,cases,imports,desk.changes; update desk.members set active=true,failures=0,last_step=-1,locked_until=null; update tenants set enabled=true; update permissions set suppressed=false;update routes set healthy=true"
         )
         self.client = session_for("owner")
 

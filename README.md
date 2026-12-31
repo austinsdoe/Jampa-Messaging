@@ -1,5 +1,7 @@
 # Jampa Messaging | Jasmin carrier lab
 
+[Phase 9 campaigns and two-way SMS](PHASE9.md) · [Offline verification](evidence/phase9/results.txt)
+
 [Phase 8 developer sandbox](PHASE8.md) · [OpenAPI](portal/static/openapi.json) · [Example clients](examples/) · [Verification](evidence/phase8/results.txt)
 
 [Phase 7 billing, wallets and financial management](PHASE7.md) · [Offline results](evidence/phase7/results.txt)

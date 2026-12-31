@@ -28,7 +28,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from core.engine import Denied, first, lab, need
 
-from . import money, finance, developer
+from . import money, finance, developer, audience, studio
 from .store import (
     ORGS,
     ROLES,
@@ -45,6 +45,7 @@ from .store import (
 
 app = Flask(__name__)
 app.register_blueprint(developer.bp)
+app.register_blueprint(studio.bp)
 app.config.update(
     SECRET_KEY=(ROOT / "session.key").read_bytes(),
     SESSION_COOKIE_HTTPONLY=True,
@@ -53,16 +54,18 @@ app.config.update(
     TRUSTED_HOSTS=["localhost", "127.0.0.1"],
 )
 pages = {
-    "owner": "overview contacts campaigns approvals messages senders reports billing integrations team support audit",
-    "operator": "overview contacts campaigns messages senders support",
-    "approver": "overview approvals messages reports support",
-    "analyst": "overview messages reports support",
-    "finance": "overview reports billing support",
+    "owner": "overview contacts studio inbox campaigns approvals messages senders reports billing integrations team support audit",
+    "operator": "overview contacts studio inbox campaigns messages senders support",
+    "approver": "overview studio approvals messages reports support",
+    "analyst": "overview studio messages reports support",
+    "finance": "overview studio reports billing support",
     "developer": "overview integrations support",
-    "admin": "overview organizations routes controls messages reports billing support audit",
-    "support": "overview messages support",
+    "admin": "overview organizations routes controls studio inbox messages reports billing support audit",
+    "support": "overview inbox messages support",
 }
 titles = {
+    "studio": "Campaign studio",
+    "inbox": "SMS inbox",
     "overview": "Overview",
     "messages": "Message log",
     "approvals": "Approvals",
@@ -119,7 +122,7 @@ def headers(r):
 
 @app.before_request
 def guard():
-    if request.blueprint == "developer":
+    if request.blueprint in ("developer", "inbound"):
         return
     if request.method == "POST" and (
         not session.get("csrf")
@@ -423,9 +426,16 @@ def view(page):
         abort(400)
     q = request.args.get("q", "")[:80].strip()
     data = dict(
-        page=page, days=days, q=q, cutoff=now(), title=titles.get(page, page.title())
+        page=page,
+        fields=audience.FIELDS,
+        days=days,
+        q=q,
+        cutoff=now(),
+        title=titles.get(page, page.title()),
     )
     with identity() as auth, g.core.tx() as c:
+        if page in ("studio", "inbox"):
+            return studio.view(c, data)
         if page == "integrations":
             return developer.console(c, data)
         if page == "billing":
@@ -467,7 +477,7 @@ def view(page):
             if page != "approvals":
                 data["contacts"] = c.execute(
                     """select x.*,coalesce(p.suppressed,false) as suppressed, p.valid_until>now() as authorized from contacts x left join permissions p on x.phone=p.destination and p.purpose='service' and p.sender='JAMPA' and p.template='notice'
-                  where concat_ws(' ',x.phone,label,category) ilike %s order by label""",
+                  where concat_ws(' ',x.phone,label,category,profile::text) ilike %s order by label""",
                     ("%" + q + "%",),
                 ).fetchall()
             if page == "contacts" and request.args.get("import"):
@@ -565,53 +575,19 @@ def detail(job):
 
 def read_csv(c):
     f = request.files.get("file")
-    need(f, "Choose a UTF-8 CSV.")
-    raw = f.read(5242881)
-    f.close()
-    need(len(raw) <= 5242880, "File exceeds 5 MB.")
-    columns = [val("phone_col"), val("name_col")]
+    need(f, "Choose a CSV or XLSX file.")
     try:
-        rows = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")), strict=True)
-        need(
-            rows.fieldnames
-            and len(set(rows.fieldnames)) == len(rows.fieldnames)
-            and set(columns) <= set(rows.fieldnames)
-            and len(set(columns)) == 2,
-            "Check column mapping.",
+        return audience.preview(
+            c,
+            f.read(5242881),
+            f.filename,
+            val("phone_col"),
+            val("name_col"),
+            g.user,
+            request.form.get("region", "LR"),
         )
-        known = {r["phone"] for r in c.execute("select phone from contacts")}
-        blocked = {
-            r["destination"]
-            for r in c.execute("select destination from permissions where suppressed")
-        }
-        items = []
-        for i, r in enumerate(rows, 1):
-            need(i <= 10000, "CSV exceeds 10,000 rows.")
-            label = (r.get(columns[1]) or "").strip()
-            phone = ""
-            try:
-                phone = normalize(r.get(columns[0]) or "")
-                need(phone not in blocked, "Suppressed")
-                need(phone not in known, "Duplicate")
-                need(
-                    not r.get(None) and 0 < len(label) <= 80 and label[0] not in "=+-@",
-                    "Invalid name or columns",
-                )
-                status = "Ready"
-                known.add(phone)
-            except Denied as e:
-                status = str(e)
-            items.append([i, phone, label[:80], status])
-    except (UnicodeError, csv.Error):
-        raise Denied("Use well-formed UTF-8 CSV.") from None
-    need(items, "No contact rows found.")
-    c.execute("delete from imports where expires<now()")
-    return first(
-        c,
-        "insert into imports(actor,records) values(%s,%s) returning id",
-        g.user,
-        Jsonb(items),
-    )["id"]
+    finally:
+        f.close()
 
 
 def team(auth, op):
@@ -965,15 +941,19 @@ def action(op):
             need(
                 first(
                     auth,
-                    "update jampa.permissions set suppressed=true where tenant=%s and destination=%s returning tenant",
+                    "select tenant from jampa.permissions where tenant=%s and destination=%s",
                     g.org,
                     phone,
                 ),
                 "No active grant.",
             )
+            with g.core.tx() as c:
+                studio.incoming(c, g.core, "manual-"+secrets.token_hex(16), phone, "STOP")
             log(auth, g.org, g.user, "Opt-out", mask(phone))
             return redirect("/contacts")
         with g.core.tx() as c:
+            if op.startswith("studio_"):
+                return studio.manage(c, auth, op[7:], val)
             if op.startswith("api_"):
                 require("owner", "developer")
                 return developer.manage(c, op[4:])
@@ -990,9 +970,15 @@ def action(op):
                 if op == "contact":
                     phone = normalize(val("phone"))
                     c.execute(
-                        """insert into contacts(phone,label,category,evidence) values(%s,%s,%s,%s)
-                      on conflict(tenant,phone) do update set label=excluded.label,category=excluded.category,evidence=excluded.evidence""",
-                        (phone, val("label", 80), val("category", 50), val("evidence")),
+                        """insert into contacts(phone,label,category,evidence,profile) values(%s,%s,%s,%s,%s)
+                      on conflict(tenant,phone) do update set label=excluded.label,category=excluded.category,evidence=excluded.evidence,profile=contacts.profile||excluded.profile""",
+                        (
+                            phone,
+                            val("label", 80),
+                            val("category", 50),
+                            val("evidence"),
+                            Jsonb(audience.profile(request.form)),
+                        ),
                     )
                 elif op == "delete":
                     c.execute(
@@ -1003,26 +989,9 @@ def action(op):
                     dest = "contacts?import=" + str(read_csv(c))
                     msg = "Preview ready. No contacts have been added."
                 else:
-                    batch = first(
-                        c,
-                        "delete from imports where id::text=%s and actor=%s and expires>now() returning records",
-                        val("id"),
-                        g.user,
+                    added = audience.commit(
+                        c, val("id"), g.user, val("category", 50), val("evidence")
                     )
-                    need(batch, "Expired or already imported.")
-                    added = 0
-                    for _, phone, label, status in batch["records"]:
-                        if status == "Ready":
-                            added += c.execute(
-                                """insert into contacts(phone,label,category,evidence) select %s,%s,%s,%s where not exists(select 1 from permissions where destination=%s and suppressed) on conflict do nothing""",
-                                (
-                                    phone,
-                                    label,
-                                    val("category", 50),
-                                    val("evidence"),
-                                    phone,
-                                ),
-                            ).rowcount
                     msg = f"{added} contacts imported. New numbers require separate sending permission."
             elif op == "ticket":
                 kind = val("kind")
@@ -1088,6 +1057,7 @@ def schedule():
         with identity() as auth, core.tx() as c:
             money.maintenance(c)
             developer.tick(c, core)
+            studio.tick(c, auth, core)
             c.execute(
                 "update drafts set status='expired' where expires<=now() and status in ('pending','approved','paused','draft')"
             )

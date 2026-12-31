@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import csrffield,badge,action %}
+{% block content %}
+<div class="row heading"><div><h1>Campaign studio</h1><p>{{orgs[g.org]}} · Service SMS · <span id="refresh">Updated every 5 seconds</span></p></div>
+<div class="tools"><a class="btn ghost" href="?export=csv">Export CSV</a>{% if edit %}<a class="btn" href="#compose-run">New campaign</a>{% endif %}</div></div>
+<div class="metrics">{% for title,field in [('Runs','runs'),('Sent','sent'),('Delivered','delivered'),('Excluded','excluded')] %}<section class="card"><small>{{title}}</small><h1 data-total="{{field}}">{{rows|length if field=='runs' else rows|sum(attribute=field)}}</h1></section>{% endfor %}</div>
+{% if edit or review %}
+<div class="equal">
+<section class="card"><h2>Template library</h2>
+{% if edit %}<details><summary>Submit a template</summary>
+<form action="/action/studio_template" method="post" class="stack">{{csrffield()}}
+<label>Template name<input name="title" maxlength="80" required></label>
+<label>Message<textarea name="body" rows="4" maxlength="459" required placeholder="Hello {name}, your meeting is today."></textarea></label>
+<small>Variables include {name}, {group}, {company}, {tag} and {county}. Reuse a title to submit a new version.</small>
+<label>Optional reply keyword<input name="keyword" placeholder="HELP" maxlength="16"></label>
+<small>A keyword creates a reply rule. Leave it blank for a campaign template.</small>
+<button>Submit template</button></form></details>{% endif %}
+{% for v in versions %}<article class="item"><div class="row"><b>{{v.title}} · v{{v.revision}}</b>{{badge(v.state)}}</div>
+<p class="sample">{{v.text}}</p><small>{{v.author}} {{'→ '+v.reviewer if v.reviewer else ''}} · {{v.keyword or 'Outbound'}} {{v.note}}</small>
+{% if v.keyword %}<p>Exact keyword only · USD 0.10 equivalent per reply · one per number per hour · 100 per workspace per day</p>{% endif %}
+{% if v.state=='pending' and review and v.author!=g.user %}<form class="stack" method="post">{{csrffield()}}<input type="hidden" name="id" value="{{v.id}}"><label>Review note<input name="note" maxlength="200"></label><div class="tools"><button formaction="/action/studio_accept">Approve template</button><button class="danger" formaction="/action/studio_decline">Reject template</button></div></form>{% endif %}
+</article>{% else %}<p>Start with a template and have another team member review it.</p>{% endfor %}</section>
+{% if edit %}<section class="card" id="compose-run"><h2>{{'Reply to thread' if thread else 'Plan a campaign'}}</h2>
+<form class="stack" method="post" action="/action/studio_create">{{csrffield()}}
+<input type="hidden" name="thread" value="{{thread}}">
+<label>Campaign title<input name="title" required maxlength="80"></label>
+<label>Approved template<select name="version" required><option value="">Select a template</option>{% for v in versions if v.state=='approved' and not v.keyword %}<option value="{{v.id}}">{{v.title}} · v{{v.revision}}</option>{% endfor %}</select></label>
+{% if thread %}<p>This single reply requires approval. Staff notes are excluded.</p>{% else %}
+<details><summary>Audience filters</summary><p>All contacts by default. Every filled field must match.</p>
+{% for k in ['category','county','tag'] %}<label>{{'Group' if k=='category' else k|title}}<input name="{{k}}"></label>{% endfor %}</details>{% endif %}
+<label>Schedule<select name="repeat"><option value="once">Once</option>{% if not thread %}{% for k in ['daily','weekly','birthday','anniversary'] %}<option value="{{k}}">{{k|title}}</option>{% endfor %}{% endif %}</select></label>
+<label>Start · blank for immediate<input type="datetime-local" name="due"></label>
+<label>Time zone<input name="zone" value="Africa/Monrovia" required></label>
+<details><summary>Recurrence and delivery limits</summary>
+<label>Repeat through<input type="date" name="end"></label><label>Maximum runs<input type="number" name="count" min="1" max="366" value="7"></label>
+<p>Daily and weekly runs need fresh approval. Birthday and anniversary rules evaluate matching local dates daily under one approval.</p>
+<div class="equal"><label>Open hour<input name="start" type="number" min="0" max="23" value="8"></label><label>Close hour<input name="stop" type="number" min="1" max="24" value="20"></label></div>
+<label>Daily sends per contact<input type="number" min="1" max="10" name="daily" value="3"></label><small>Recipient local time. Each run expires after 24 hours.</small></details>
+<label>Series spending limit · {{currency}}<input name="budget" type="number" min="0.01" step="0.01" required></label>
+<button>Preview audience</button></form></section>{% endif %}</div>
+{% endif %}
+<section class="card"><div class="row"><h2>Campaign activity</h2><a href="/studio">Refresh details</a></div>
+{% for x in rows %}<article class="item" data-run="{{x.id}}"><div class="row"><a href="?run={{x.id}}#review">{{x.title}} · Run {{x.occurrence+1}}</a><b data-status>{{x.state|title}}</b></div>
+<p>{{x.due.strftime('%d %b %Y %H:%M')}} UTC · {{x.policy.repeat|title}} · {{x.currency}} {{x.charged}} charged</p>
+<progress max="{{[1,x.audience]|max}}" value="{{x.sent+x.excluded}}"></progress><small data-count>{{x.delivered}} delivered · {{x.sent}} sent · {{x.excluded}} excluded · {{x.audience}} total</small>
+{% if financial %}<p>Net sales {{x.sales}} · Costs {{x.cost}} · Contribution {{x.margin}} {{x.currency}}</p>{% endif %}
+</article>{% else %}<p>No runs yet. Approved templates and eligible contacts are required.</p>{% endfor %}</section>
+{% if selected and (edit or review) %}{% set x=selected %}{% set p=x.policy %}
+<section class="card" id="review"><div class="row"><h2>{{x.title}} · Run {{x.occurrence+1}} of {{p.times|length}}</h2>{{badge(x.state)}}</div>
+<p class="sample">{{x.body}}</p><p>JAMPA · Service · {{x.author}} · {{p.repeat|title}} · {{p.tz}} · {{p.start}}–{{p.stop}} recipient local · daily cap {{p.daily}}</p>
+<p>Group {{p.category or 'all'}} · County {{p.county or 'all'}} · Tag {{p.tag or 'all'}} · Expires {{x.expires}} · Last start {{p.times[-1]}}</p>
+<p>{{x.audience}} selected · {{x.excluded}} excluded · {{x.currency}} {{x.remaining}} remaining estimate · {{x.spent}} used of {{p.budget}} · Terms {{x.terms}}</p>
+{% if x.note %}<p class="warn">{{x.note}}</p>{% endif %}
+<div class="tools">
+{% if edit and x.state=='draft' %}{{action('studio_submit','Request run approval',x.id)}}{% endif %}
+{% if review and x.state=='pending' and x.author!=g.user %}<form class="tools" method="post">{{csrffield()}}<input type="hidden" name="id" value="{{x.id}}"><input name="note" aria-label="Decision reason" placeholder="Reason if rejecting"><button formaction="/action/studio_approve">Approve run</button><button class="danger" formaction="/action/studio_reject">Reject run</button></form>{% endif %}
+{% if x.state in ['scheduled','running'] %}{{action('studio_pause','Pause',x.id)}}{% elif x.state=='paused' and x.reviewer==g.user %}{{action('studio_resume','Resume',x.id)}}{% endif %}
+{% if edit and x.series_state=='active' %}{{action('studio_end','Cancel series',x.parent,'danger')}}{% endif %}</div>
+<h3>Recipient preview · first 100</h3>
+{% for r in targets %}<div class="entry"><span>{{mask(r.phone)}} · {{r.sample}}<small>{{r.reason or r.state}}</small></span><span>{% if r.snapshot.parts %}{{r.snapshot.parts}} × {{r.snapshot.encoding}} · {{r.snapshot.route}} · {{x.currency}} {{r.snapshot.total}}{% endif %}</span></div>{% endfor %}
+</section>{% endif %}<script src="/static/studio.js" defer></script>
+{% endblock %}

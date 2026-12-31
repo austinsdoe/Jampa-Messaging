@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# First argument is a pristine Phase 7 checkout. Exercise only temporary state.
+# First argument is a pristine prior phase checkout. Exercise only temporary state.
 set -euo pipefail
 umask 077
-old=$(realpath "${1:?Path to Phase 7 checkout}")
+old=$(realpath "${1:?Path to prior phase checkout}")
 cd "$(dirname "$0")/.."
 export XDG_STATE_HOME=$(mktemp -d /tmp/jampa-upgrade.XXXXXXXX)
 export LABPG="$XDG_STATE_HOME/jampa/portal"
@@ -15,7 +15,7 @@ trap cleanup EXIT
 (cd "$old"; bash portal/start.sh check) >"$XDG_STATE_HOME/before"
 bash portal/start.sh check >"$XDG_STATE_HOME/after"
 diff <(grep -E '^(Members|Journal|USD|Oldest)' "$XDG_STATE_HOME/before") <(grep -E '^(Members|Journal|USD|Oldest)' "$XDG_STATE_HOME/after")
-echo 'PASS Phase 7 migration preserves member count, earliest job, journal count and balance'
+echo 'PASS prior phase migration preserves member count, earliest job, journal count and balance'
 start_db(){
     pg_ctl -D "$LABPG/db" -l "$LABPG/log" -w start >/dev/null
     running=yes
@@ -28,6 +28,8 @@ from portal import developer as d
 from portal.api_spec import NOTICE
 from core.engine import lab
 with lab("school").tx() as c:
+    from portal.studio import incoming
+    incoming(c,lab("school"),"stop-restart","+231000000002","STOP")
     token,key=d.issue(c,"Restart",d.SCOPES,"127.0.0.1/32")
 headers={"Authorization":"Bearer "+token,"Idempotency-Key":"restart-trial"}
 client=app.test_client()
@@ -51,6 +53,11 @@ r=app.test_client().post("/v1/messages",headers=headers,json={"quote_id":qid})
 assert r.status_code==202 and r.json==result
 core=lab("school")
 with core.tx() as c:
+    from portal.studio import incoming
+    incoming(c,core,"stop-restart","+231000000002","STOP")
+    assert first(c,"select count(*) n from inbox_sms")["n"]==1
+    assert first(c,"select bool_and(suppressed) ok from permissions where destination='+231000000002'")["ok"]
+    print("PASS STOP persists across restart and replay")
     d.tick(c,core)
     assert first(c,"select count(*) n from inbound")["n"]==3
     assert first(c,"select count(*) n from finance_events where kind='invoice'")["n"]==1

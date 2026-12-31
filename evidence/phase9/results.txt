@@ -1,0 +1,291 @@
+Jampa Messaging | Phase 9 | 2026-12-31
+Python 3.12.16 | PostgreSQL 17.12 | Chromium headless | synthetic data
+229 automated tests + 43 additional PASS checks = 272 passed
+Upgrade baseline f49d60ded2327d05a95949610e29d30ae1604115
+Simulator only. Volume timers exclude setup and scheduled sleeps.
+
+CAMPAIGN
+test_analytics (portal.campaign_spec.Campaign.test_analytics) ... ok
+test_annual (portal.campaign_spec.Campaign.test_annual) ... ok
+test_approval_revocation (portal.campaign_spec.Campaign.test_approval_revocation) ... ok
+test_budget (portal.campaign_spec.Campaign.test_budget) ... ok
+test_cancel_partial (portal.campaign_spec.Campaign.test_cancel_partial) ... ok
+test_changed_contact (portal.campaign_spec.Campaign.test_changed_contact) ... ok
+test_concurrent (portal.campaign_spec.Campaign.test_concurrent) ... ok
+test_daily_limit (portal.campaign_spec.Campaign.test_daily_limit) ... ok
+test_dst (portal.campaign_spec.Campaign.test_dst) ... ok
+test_duplicate_conflict (portal.campaign_spec.Campaign.test_duplicate_conflict) ... ok
+test_end_to_end (portal.campaign_spec.Campaign.test_end_to_end) ... ok
+test_excel (portal.campaign_spec.Campaign.test_excel) ... ok
+test_exclusions (portal.campaign_spec.Campaign.test_exclusions) ... ok
+test_expiry (portal.campaign_spec.Campaign.test_expiry) ... ok
+test_filters (portal.campaign_spec.Campaign.test_filters) ... ok
+test_help (portal.campaign_spec.Campaign.test_help) ... ok
+test_insufficient (portal.campaign_spec.Campaign.test_insufficient) ... ok
+test_keyword_guard (portal.campaign_spec.Campaign.test_keyword_guard) ... ok
+test_manual_reply (portal.campaign_spec.Campaign.test_manual_reply) ... ok
+test_new_approval (portal.campaign_spec.Campaign.test_new_approval) ... ok
+test_no_additions (portal.campaign_spec.Campaign.test_no_additions) ... ok
+test_no_formulas (portal.campaign_spec.Campaign.test_no_formulas) ... ok
+test_pause_resume (portal.campaign_spec.Campaign.test_pause_resume) ... ok
+test_quiet (portal.campaign_spec.Campaign.test_quiet) ... ok
+test_repeat_limits (portal.campaign_spec.Campaign.test_repeat_limits) ... ok
+test_roles (portal.campaign_spec.Campaign.test_roles) ... ok
+test_self_approval (portal.campaign_spec.Campaign.test_self_approval) ... ok
+test_signature_replay (portal.campaign_spec.Campaign.test_signature_replay) ... ok
+test_size (portal.campaign_spec.Campaign.test_size) ... ok
+test_stale_start (portal.campaign_spec.Campaign.test_stale_start) ... ok
+test_start (portal.campaign_spec.Campaign.test_start) ... ok
+test_stop_during_import (portal.campaign_spec.Campaign.test_stop_during_import) ... ok
+test_template_review (portal.campaign_spec.Campaign.test_template_review) ... ok
+test_template_superseded (portal.campaign_spec.Campaign.test_template_superseded) ... ok
+test_unknown (portal.campaign_spec.Campaign.test_unknown) ... ok
+test_variables (portal.campaign_spec.Campaign.test_variables) ... ok
+Ran 36 tests in 6.308s
+OK
+
+CAMPAIGNWEB
+PASS Excel upload, preview and confirmation
+PASS independent template approval
+PASS personalized preview and independent campaign approval
+PASS STOP before scheduled handoff
+PASS polling and simulated delivery counts
+PASS campaign financial export
+PASS responsive contact, inbox and studio screens
+
+VOLUME
+PASS imported 10000 unique synthetic contacts
+PASS preview and approval in 1.73 seconds since start
+Committed batches 5
+Committed batches 10
+Committed batches 15
+Committed batches 20
+Committed batches 25
+PASS 1000 simulated deliveries, 9000 exclusions, 1000 invoices, USD 20 charged, USD 9 contribution
+End-to-end seconds excluding setup and scheduler sleeps 18.28
+
+UPGRADE
+PASS prior phase migration preserves member count, earliest job, journal count and balance
+PASS STOP persists across restart and replay
+PASS PostgreSQL and app restart, same request, one message, one invoice and three unique events
+
+TEST
+test_approval (portal.spec.Portal.test_approval) ... ok
+test_approver_removed (portal.spec.Portal.test_approver_removed) ... ok
+test_auth (portal.spec.Portal.test_auth) ... ok
+test_bad_upload (portal.spec.Portal.test_bad_upload) ... ok
+test_cancel (portal.spec.Portal.test_cancel) ... ok
+test_controls (portal.spec.Portal.test_controls) ... ok
+test_copy (portal.spec.Portal.test_copy) ... ok
+test_cross_workspace (portal.spec.Portal.test_cross_workspace) ... ok
+test_csrf (portal.spec.Portal.test_csrf) ... ok
+test_csv (portal.spec.Portal.test_csv) ... ok
+test_csv_stale (portal.spec.Portal.test_csv_stale) ... ok
+test_expired_invite (portal.spec.Portal.test_expired_invite) ... ok
+test_exports (portal.spec.Portal.test_exports) ... ok
+test_headers (portal.spec.Portal.test_headers) ... ok
+test_idle (portal.spec.Portal.test_idle) ... ok
+test_invitation (portal.spec.Portal.test_invitation) ... ok
+test_performance (portal.spec.Portal.test_performance) ... ok
+test_permission (portal.spec.Portal.test_permission) ... ok
+test_platform_stop (portal.spec.Portal.test_platform_stop) ... ok
+test_preview_volume (portal.spec.Portal.test_preview_volume) ... ok
+test_privilege (portal.spec.Portal.test_privilege) ... ok
+test_recovery (portal.spec.Portal.test_recovery) ... ok
+test_revocation (portal.spec.Portal.test_revocation) ... ok
+test_roles (portal.spec.Portal.test_roles) ... ok
+test_scheduled (portal.spec.Portal.test_scheduled) ... ok
+test_session_revoke (portal.spec.Portal.test_session_revoke) ... ok
+test_stale_export (portal.spec.Portal.test_stale_export) ... ok
+test_test_grant (portal.spec.Portal.test_test_grant) ... ok
+test_xss (portal.spec.Portal.test_xss) ... ok
+Ran 29 tests in 5.527s
+OK
+10 concurrent sessions, 30 reads, p95 seconds 0.138
+1000 eligible preview seconds 0.255
+
+BROWSER
+PASS overview
+PASS 360px summary
+PASS mobile navigation
+PASS campaign preview and submission
+PASS keyboard approval
+PASS approved dispatch
+PASS empty tenant and cross-tenant denial
+PASS customer to support resolution
+PASS independent restart
+PASS all navigation and width checks Owner
+PASS all navigation and width checks Admin
+
+API
+test_atomic_bulk (portal.api_spec.Api.test_atomic_bulk) ... ok
+test_attempts (portal.api_spec.Api.test_attempts) ... ok
+test_bulk_limit (portal.api_spec.Api.test_bulk_limit) ... ok
+test_canonical_request (portal.api_spec.Api.test_canonical_request) ... ok
+test_concurrent (portal.api_spec.Api.test_concurrent) ... ok
+test_credit (portal.api_spec.Api.test_credit) ... ok
+test_cursors (portal.api_spec.Api.test_cursors) ... ok
+test_destination_policy (portal.api_spec.Api.test_destination_policy) ... ok
+test_expired_otp (portal.api_spec.Api.test_expired_otp) ... ok
+test_expiry (portal.api_spec.Api.test_expiry) ... ok
+test_family_suspension (portal.api_spec.Api.test_family_suspension) ... ok
+test_family_webhook_isolation (portal.api_spec.Api.test_family_webhook_isolation) ... ok
+test_international (portal.api_spec.Api.test_international) ... ok
+test_ip (portal.api_spec.Api.test_ip) ... ok
+test_lifecycle (portal.api_spec.Api.test_lifecycle) ... ok
+test_malformed (portal.api_spec.Api.test_malformed) ... ok
+test_maximum_batch (portal.api_spec.Api.test_maximum_batch) ... ok
+test_multipart_unicode (portal.api_spec.Api.test_multipart_unicode) ... ok
+test_otp (portal.api_spec.Api.test_otp) ... ok
+test_otp_only_permission (portal.api_spec.Api.test_otp_only_permission) ... ok
+test_otp_race (portal.api_spec.Api.test_otp_race) ... ok
+test_permissions (portal.api_spec.Api.test_permissions) ... ok
+test_portal_permissions (portal.api_spec.Api.test_portal_permissions) ... ok
+test_rate (portal.api_spec.Api.test_rate) ... ok
+test_redirect_disable (portal.api_spec.Api.test_redirect_disable) ... ok
+test_replay (portal.api_spec.Api.test_replay) ... ok
+test_request_size (portal.api_spec.Api.test_request_size) ... ok
+test_resend (portal.api_spec.Api.test_resend) ... ok
+test_reservation_rollback (portal.api_spec.Api.test_reservation_rollback) ... ok
+test_reuse (portal.api_spec.Api.test_reuse) ... ok
+test_revoke (portal.api_spec.Api.test_revoke) ... ok
+test_rotate (portal.api_spec.Api.test_rotate) ... ok
+test_rotated_webhook_secret (portal.api_spec.Api.test_rotated_webhook_secret) ... ok
+test_scopes (portal.api_spec.Api.test_scopes) ... ok
+test_signatures (portal.api_spec.Api.test_signatures) ... ok
+test_spend (portal.api_spec.Api.test_spend) ... ok
+test_stop_after_enqueue (portal.api_spec.Api.test_stop_after_enqueue) ... ok
+test_subscriptions (portal.api_spec.Api.test_subscriptions) ... ok
+test_suspension (portal.api_spec.Api.test_suspension) ... ok
+test_tenant (portal.api_spec.Api.test_tenant) ... ok
+test_tls_receiver (portal.api_spec.Api.test_tls_receiver) ... ok
+test_transport_failures (portal.api_spec.Api.test_transport_failures) ... ok
+test_unsubscribe_prevents_delivery (portal.api_spec.Api.test_unsubscribe_prevents_delivery) ... ok
+test_validation (portal.api_spec.Api.test_validation) ... ok
+test_webhooks (portal.api_spec.Api.test_webhooks) ... ok
+Ran 45 tests in 5.527s
+OK
+
+APIWEB
+PASS scoped key creation and masking
+PASS subscription management
+PASS explorer quote, queue, status and usage
+PASS restricted wallet access
+PASS verification via simulated inbox
+PASS rotation and revocation
+PASS responsive explorer and delivery history
+
+CONTRACT
+test_wire_schemas (portal.contract_spec.Contract.test_wire_schemas) ... ok
+Ran 1 test in 0.289s
+OK
+
+CLIENTS
+PASS Python quote, send, lookup and retry
+PASS Node quote, send, lookup and retry
+PASS PHP quote, send, lookup and retry
+PASS CSharp quote, send, lookup and retry
+PASS four deliveries and four invoices
+
+FINANCE
+test_access (portal.money_spec.Finance.test_access) ... ok
+test_all_methods (portal.money_spec.Finance.test_all_methods) ... ok
+test_backdating_blocked (portal.money_spec.Finance.test_backdating_blocked) ... ok
+test_cancel (portal.money_spec.Finance.test_cancel) ... ok
+test_capped_prepayment_rollback (portal.money_spec.Finance.test_capped_prepayment_rollback) ... ok
+test_concurrent_confirmations (portal.money_spec.Finance.test_concurrent_confirmations) ... ok
+test_concurrent_parent_limit (portal.money_spec.Finance.test_concurrent_parent_limit) ... ok
+test_dispute (portal.money_spec.Finance.test_dispute) ... ok
+test_disputed_refund (portal.money_spec.Finance.test_disputed_refund) ... ok
+test_docs (portal.money_spec.Finance.test_docs) ... ok
+test_expired_rate (portal.money_spec.Finance.test_expired_rate) ... ok
+test_failed (portal.money_spec.Finance.test_failed) ... ok
+test_foreign_payment (portal.money_spec.Finance.test_foreign_payment) ... ok
+test_fx (portal.money_spec.Finance.test_fx) ... ok
+test_immutable (portal.money_spec.Finance.test_immutable) ... ok
+test_import_invalid (portal.money_spec.Finance.test_import_invalid) ... ok
+test_independent_review (portal.money_spec.Finance.test_independent_review) ... ok
+test_lrd (portal.money_spec.Finance.test_lrd) ... ok
+test_no_roundtrip_gain (portal.money_spec.Finance.test_no_roundtrip_gain) ... ok
+test_notes (portal.money_spec.Finance.test_notes) ... ok
+test_once (portal.money_spec.Finance.test_once) ... ok
+test_overdue (portal.money_spec.Finance.test_overdue) ... ok
+test_partial (portal.money_spec.Finance.test_partial) ... ok
+test_partner_cap (portal.money_spec.Finance.test_partner_cap) ... ok
+test_payment_replay_and_refund (portal.money_spec.Finance.test_payment_replay_and_refund) ... ok
+test_pending_expiration (portal.money_spec.Finance.test_pending_expiration) ... ok
+test_poisoned_quote (portal.money_spec.Finance.test_poisoned_quote) ... ok
+test_postpaid (portal.money_spec.Finance.test_postpaid) ... ok
+test_postpaid_no_borrowed_fx (portal.money_spec.Finance.test_postpaid_no_borrowed_fx) ... ok
+test_precision (portal.money_spec.Finance.test_precision) ... ok
+test_price_threshold (portal.money_spec.Finance.test_price_threshold) ... ok
+test_provider_verification (portal.money_spec.Finance.test_provider_verification) ... ok
+test_racing_reservations (portal.money_spec.Finance.test_racing_reservations) ... ok
+test_reconciliation_drift (portal.money_spec.Finance.test_reconciliation_drift) ... ok
+test_rejected_fee (portal.money_spec.Finance.test_rejected_fee) ... ok
+test_reseller_limit (portal.money_spec.Finance.test_reseller_limit) ... ok
+test_settlement (portal.money_spec.Finance.test_settlement) ... ok
+test_split_tax (portal.money_spec.Finance.test_split_tax) ... ok
+test_stale_terms (portal.money_spec.Finance.test_stale_terms) ... ok
+test_submission (portal.money_spec.Finance.test_submission) ... ok
+test_supplier_file (portal.money_spec.Finance.test_supplier_file) ... ok
+test_supplier_late (portal.money_spec.Finance.test_supplier_late) ... ok
+test_tenant (portal.money_spec.Finance.test_tenant) ... ok
+test_unknown (portal.money_spec.Finance.test_unknown) ... ok
+test_variance (portal.money_spec.Finance.test_variance) ... ok
+Ran 45 tests in 3.681s
+OK
+
+MONEYWEB
+PASS customer payment request
+PASS admin confirmation and receipt PDF
+PASS USD to LRD exchange
+PASS independent service approval and invoice PDF
+PASS independently versioned terms
+PASS disputed balance
+PASS populated customer and admin responsive views
+
+CORE
+test_backoff (core.spec.Tests.test_backoff) ... ok
+test_bad_inputs (core.spec.Tests.test_bad_inputs) ... ok
+test_budget (core.spec.Tests.test_budget) ... ok
+test_cancel (core.spec.Tests.test_cancel) ... ok
+test_ciphertext (core.spec.Tests.test_ciphertext) ... ok
+test_claim (core.spec.Tests.test_claim) ... ok
+test_corridors (core.spec.Tests.test_corridors) ... ok
+test_corrupt_envelope (core.spec.Tests.test_corrupt_envelope) ... ok
+test_cross_tenant_receipt (core.spec.Tests.test_cross_tenant_receipt) ... ok
+test_duplicate_receipt (core.spec.Tests.test_duplicate_receipt) ... ok
+test_elapsed_during_deferral (core.spec.Tests.test_elapsed_during_deferral) ... ok
+test_encoding (core.spec.Tests.test_encoding) ... ok
+test_expired (core.spec.Tests.test_expired) ... ok
+test_failover (core.spec.Tests.test_failover) ... ok
+test_fair_cycle (core.spec.Tests.test_fair_cycle) ... ok
+test_fence (core.spec.Tests.test_fence) ... ok
+test_gateway_status (core.spec.Tests.test_gateway_status) ... ok
+test_grant (core.spec.Tests.test_grant) ... ok
+test_history (core.spec.Tests.test_history) ... ok
+test_international_ledger (core.spec.Tests.test_international_ledger) ... ok
+test_isolation (core.spec.Tests.test_isolation) ... ok
+test_lifecycle (core.spec.Tests.test_lifecycle) ... ok
+test_no_laundering (core.spec.Tests.test_no_laundering) ... ok
+test_old_revision (core.spec.Tests.test_old_revision) ... ok
+test_parts (core.spec.Tests.test_parts) ... ok
+test_per_destination_cap (core.spec.Tests.test_per_destination_cap) ... ok
+test_per_provider_cap (core.spec.Tests.test_per_provider_cap) ... ok
+test_quota (core.spec.Tests.test_quota) ... ok
+test_reference_collision (core.spec.Tests.test_reference_collision) ... ok
+test_rejected (core.spec.Tests.test_rejected) ... ok
+test_retry (core.spec.Tests.test_retry) ... ok
+test_revoke_corridor (core.spec.Tests.test_revoke_corridor) ... ok
+test_rollback (core.spec.Tests.test_rollback) ... ok
+test_route_disallowed_after_rate_change (core.spec.Tests.test_route_disallowed_after_rate_change) ... ok
+test_same_key (core.spec.Tests.test_same_key) ... ok
+test_suspended (core.spec.Tests.test_suspended) ... ok
+test_uncertainty (core.spec.Tests.test_uncertainty) ... ok
+Ran 37 tests in 3.572s
+OK
+
+UNIT
+Ran 36 tests in 0.100s
+OK
