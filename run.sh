@@ -44,6 +44,10 @@ gateway(){
 if [[ "${1:-}" == boundary ]]; then source boundary.sh; python -c "import json; assert all(json.loads(r)['passed'] for r in open('state/tests.jsonl'))"; exit; fi
 if [[ "${1:-}" == faults ]]; then gateway; source faults.sh; python -c "import json; assert all(json.loads(r)['passed'] for r in open('state/tests.jsonl'))"; exit; fi
 gateway
+if [[ "${1:-}" == monitor ]]; then
+    python -u -m ops.canary
+    exit
+fi
 if [[ "${1:-}" == core ]]; then
     test -n "${JAMPA_PHASE5:-}"
     python -m core.gateway

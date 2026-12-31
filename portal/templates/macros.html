@@ -1,5 +1,5 @@
 {% macro csrffield() %}<input type="hidden" name="csrf" value="{{ csrf() }}">{% endmacro %}
 {% macro action(op,text,id='',style='') %}<form class="inline" method="post" action="/action/{{op}}">{{csrffield()}}<input type="hidden" name="id" value="{{id}}"><button class="{{style}}">{{text}}</button></form>{% endmacro %}
-{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{"campaigns" if name=="studio" else "messages" if name=="inbox" else "controls" if name=="security" else name}}"></use></svg>{% endmacro %}
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{"campaigns" if name=="studio" else "messages" if name=="inbox" else "controls" if name in ("security","operations") else name}}"></use></svg>{% endmacro %}
 {% macro badge(state) %}<span class="tag {{state}}">{{state|replace('_',' ')|capitalize}}</span>{% endmacro %}
 {% macro brand() %}<span class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#51e6bf"/><path d="M10 10h16v11a5 5 0 01-5 5h-7l-5 4 1-8h9c2 0 3-1 3-3v-5H10z" fill="#102e3b"/></svg>Jampa<span>Messaging</span></span>{% endmacro %}

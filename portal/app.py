@@ -132,7 +132,7 @@ def guard():
         )
     ):
         abort(403)
-    if request.endpoint in ("static", "login", "join", "recover"):
+    if request.endpoint in ("static", "login", "join", "recover", "ready"):
         return
     with identity() as c:
         u = first(

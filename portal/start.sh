@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 unset PYTHONOPTIMIZE PGHOST PGHOSTADDR PGSERVICE PGDATABASE PGUSER PGOPTIONS PGPASSWORD PGPORT
 export PYTHONDONTWRITEBYTECODE=1
 mode=${1:-serve}
-case "$mode" in serve|test|browser|check|finance|moneyweb|api|apiweb|clients|contract|campaign|campaignweb|volume|security|securityweb) ;; *) exit 2;; esac
+case "$mode" in serve|pilot|test|browser|check|finance|moneyweb|api|apiweb|clients|contract|campaign|campaignweb|volume|security|securityweb) ;; *) exit 2;; esac
 export PGHOST=127.0.0.1 PGPORT=15437 PGDATABASE=postgres PGUSER=$(id -un)
 temp=$(mktemp -d /tmp/jampapg.XXXXXXXX)
 export LABPG=$temp
@@ -21,7 +21,7 @@ start(){
     running=1
 }
 persist=0
-if [[ "$mode" == serve || "$mode" == check ]]; then
+if [[ "$mode" == serve || "$mode" == check || "$mode" == pilot ]]; then
     persist=1
     base=${XDG_STATE_HOME:-$HOME/.local/state}/jampa
     mkdir -p "$base"
@@ -47,7 +47,10 @@ if [[ "$LABPG" == "$temp" ]];then
         pg_ctl -D "$LABPG/db" -m fast -w stop
         running=0
         touch "$LABPG/portal-6"
-        mv -T "$LABPG" "$base/portal"
+        stage=$(mktemp -d "$base/.bootstrap.XXXXXXXX")
+        mv -T "$LABPG" "$stage/portal"
+        mv -T "$stage/portal" "$base/portal"
+        rmdir "$stage"
         export LABPG="$base/portal"
     fi
 fi
@@ -82,6 +85,12 @@ if [[ ! -e "$LABPG/payment.key" ]]; then
 fi
 if [[ "$mode" != test && "$mode" != finance && "$mode" != api && "$mode" != campaign && "$mode" != security && "$mode" != volume ]];then unset PGUSER PGPASSFILE;fi
 case "$mode" in
+pilot)
+    export JAMPA_PILOT=1
+    python -m ops.supervise &
+    service=$!
+    trap 'kill -TERM "$service" 2>/dev/null || true; wait "$service" || true; exit 0' TERM INT
+    wait "$service" ;;
 serve) printf 'Local simulation. In another terminal run python -m portal.codes %q owner\n' "$LABPG"; python -m portal.app ;;
 check) python -c 'from portal.store import identity,first,lab
 with identity() as c:print("Members",first(c,"select count(*) n from members")["n"])

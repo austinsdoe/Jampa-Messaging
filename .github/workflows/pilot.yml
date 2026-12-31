@@ -1,0 +1,24 @@
+name: Private pilot qualification
+on:
+  push:
+    paths: ["ops/**", ".github/workflows/pilot.yml", "core/**", "portal/**", "run.sh"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install on a fresh runner and exercise offline services
+        run: |
+          set -euo pipefail
+          sudo bash ops/install.sh
+          sudo jampa-pilot status
+          sudo bash ops/runner-check.sh
+      - name: Report container health
+        if: always()
+        run: sudo docker ps -a --format '{{.Names}} {{.Status}}'

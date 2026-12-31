@@ -1,0 +1,15 @@
+**
+!*.py
+!*.sh
+!requirements.txt
+!core/
+!core/**
+!portal/
+!portal/**
+!ops/
+!ops/**
+**/__pycache__
+**/*.pyc
+**/*.key
+**/*.db
+**/.env

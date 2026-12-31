@@ -1,0 +1,49 @@
+name: jampa-pilot
+x-service: &service
+  init: true
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "10001:10001"
+  pids_limit: 512
+  mem_limit: 2g
+  stop_grace_period: 60s
+  tmpfs:
+    - /tmp:size=768m,mode=1777
+  logging:
+    driver: local
+    options: {max-size: "10m", max-file: "5"}
+services:
+  web:
+    <<: *service
+    image: jampa-pilot-web:${RELEASE:?required}
+    build: {context: .., dockerfile: ops/Dockerfile, target: web}
+    volumes:
+      - ${PILOT_ROOT:?required}/data:/data
+      - ${PILOT_ROOT}/tls:/tls:ro
+      - ${PILOT_ROOT}/status:/status:ro
+    networks: [private]
+    ports: ["127.0.0.1:8443:8443"]
+    healthcheck:
+      test: ["CMD","python","-c","import ssl,urllib.request; urllib.request.urlopen('https://127.0.0.1:8443/ready',context=ssl.create_default_context(cafile='/tls/server.crt'),timeout=5)"]
+      interval: 15s
+      timeout: 8s
+      retries: 4
+      start_period: 90s
+  gateway:
+    <<: *service
+    image: jampa-pilot-gateway:${RELEASE:?required}
+    build: {context: .., dockerfile: ops/Dockerfile, target: gateway}
+    network_mode: none
+    volumes:
+      - ${PILOT_ROOT}/status:/status
+    healthcheck:
+      test: ["CMD","python","-m","ops.status","gateway"]
+      interval: 20s
+      timeout: 6s
+      retries: 4
+      start_period: 120s
+networks:
+  private:
+    driver: bridge

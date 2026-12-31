@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import badge %}
+{% block content %}
+<div class="row heading"><div><h1>Infrastructure</h1><p>Private pilot · Synthetic traffic only</p></div><a class="btn ghost" href="/operations">Refresh</a></div>
+<div class="metrics">{% for name,value in counts.items() %}<section class="card"><small>{{name|capitalize}} · {{orgs[g.org]}}</small><h1>{{value}}</h1></section>{% endfor %}</div>
+<div class="equal">
+<section class="card"><h2>Platform health</h2>
+{% for name,ok in checks.items() %}<div class="item row"><b>{{name|capitalize}}</b>{{badge('healthy' if ok else 'attention')}}</div>{% endfor %}</section>
+<section class="card"><h2>Operator checks</h2>
+<p>Confirm recent synthetic receipts for domestic, outbound and inbound routes. The isolated gateway checks these every ten minutes. Portal campaigns use the local simulator.</p>
+<p>Investigate uncertain submissions before resending. Review incidents in the <a href="/security">Security center</a>.</p>
+<p>Backup status covers the latest encrypted local snapshot. Verify a separate copy and restoration before upgrades.</p>
+<p>Check route validity before scheduling campaigns. The pilot never renews existing customer permissions automatically.</p></section></div>
+{% endblock %}

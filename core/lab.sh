@@ -22,7 +22,12 @@ pg_ctl -D "$LABPG/db" -l "$LABPG/log" -w start || { cat "$LABPG/log"; exit 1; }
 psql -X -q -v ON_ERROR_STOP=1 -f core/001.sql
 psql -X -q -v ON_ERROR_STOP=1 -f core/002.sql
 python -m core.fixture
-if [[ ${1:-} == gateway ]];then
+if [[ ${1:-} == monitor ]]; then
+    export JAMPA_PHASE5="$LABPG"
+    # Extend only these disposable canary grants. Customer permissions are separate.
+    psql -X -v ON_ERROR_STOP=1 -c "update jampa.permissions set valid_until=now()+interval '7 days'; update jampa.routes set valid_until=now()+interval '7 days';"
+    bash run.sh monitor
+elif [[ ${1:-} == gateway ]];then
     export JAMPA_PHASE5="$LABPG"
     bash run.sh core
 elif [[ ${1:-} == stress ]]; then
